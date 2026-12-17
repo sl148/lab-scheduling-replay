@@ -2,7 +2,7 @@
 // schedule found so far plotted against planning time. 2) When both have stopped: the same batch in two copies of the
 // lab on one clock, and both schedules as Gantt charts with the replay's time marked.
 // URL: ?lab=lab-12&vs=optic, plus p=SECONDS (freeze planning there) or t=MINUTES (skip to the results, paused at t).
-// Planning plays as a time-lapse that speeds up: planning time tp = A (Q^r - 1) after r real seconds (300 s at r = 10).
+// Planning plays as a time-lapse that speeds up: planning time tp = A (Q^r - 1) after r real seconds (300 s at r = 5).
 import { loadIndex, loadLab, Timeline, hm, hours1 } from './lab.js';
 import { LabView } from './scene.js';
 import { drawGantt } from './gantt.js';
@@ -12,7 +12,7 @@ const $ = (s) => document.querySelector(s);
 const params = new URLSearchParams(location.search);
 const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const LIMIT = 300;
-const Q = 1.708, A = 1 / (Q - 1);
+const Q = 3.86, A = 1 / (Q - 1);
 const lapse = (r) => A * (Math.pow(Q, r) - 1);
 
 const S = {
@@ -145,6 +145,7 @@ function hideResults() {
   S.replay.views.forEach((v) => v.view.dispose());
   S.replay.views = [];
   S.replay.charts = [];
+  document.querySelectorAll('.lab.finished').forEach((p) => p.classList.remove('finished'));
   S.replay.shown = false;
   $('#results').hidden = true;
 }
@@ -155,6 +156,7 @@ function showResults(scroll) {
   $('#results').hidden = false;
   S.replay.shown = true;
   S.replay.max = Math.max(lab.plans.ours.makespan, lab.plans[vs].makespan);
+  S.replay.speed = S.replay.max / 60 / 6;   // lab hours per second: the longer schedule plays in about 6 s
   $('#scrub').max = String(Math.ceil(S.replay.max));
   for (const [slot, key] of [['ours', 'ours'], ['vs', vs]]) {
     const panel = document.querySelector(`[data-plan="${slot}"]`);
@@ -226,7 +228,10 @@ function frame(now) {
       panel.querySelector('.count').textContent = `${n} of ${total} plates done`;
       panel.querySelector('.progress > div').style.width = (100 * Math.min(1, R.t / tl.makespan)) + '%';
       const banner = panel.querySelector('.banner');
-      if (R.t >= tl.makespan) { banner.hidden = false; banner.textContent = `All done at ${hours1(tl.makespan)} h`; } else banner.hidden = true;
+      const fin = R.t >= tl.makespan;
+      panel.classList.toggle('finished', fin);
+      banner.hidden = !fin;
+      if (fin) banner.textContent = `All done · ${hours1(tl.makespan)} h`;
     }
     for (const c of R.charts) c.cursor(R.t);
   }

@@ -162,8 +162,15 @@ section.duo + section, .duo + .card, .card + .duo { margin-top: 18px; }
 .hud { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; padding: 12px 16px 10px; border-bottom: 1px solid var(--border); }
 .hud .name { font-family: var(--display); font-weight: 700; font-size: 17px; }
 .hud .count { font-variant-numeric: tabular-nums; font-size: 14px; color: var(--text-secondary); text-align: right; }
-.banner { position: absolute; left: 50%; bottom: 16px; transform: translateX(-50%); background: var(--accent); color: var(--surface-1);
-  padding: 8px 16px; border-radius: 999px; font-family: var(--display); font-weight: 700; font-size: 15px; white-space: nowrap; z-index: 3; pointer-events: none; }
+.banner { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); background: var(--accent); color: var(--surface-1);
+  padding: 14px 28px; border-radius: 999px; font-family: var(--display); font-weight: 700; font-size: clamp(20px, 2.4vw, 30px);
+  white-space: nowrap; z-index: 20; pointer-events: none; box-shadow: 0 10px 30px rgb(0 0 0 / 0.25); }
+.lab.finished { background: var(--grid); }
+.lab .view::after { content: ""; position: absolute; inset: 0; z-index: 5; pointer-events: none;
+  background: color-mix(in srgb, var(--neutral-light) 45%, transparent); display: none; }
+.lab.finished .view::after { display: block; }
+.lab.finished .view canvas { filter: grayscale(1); }
+.lab.finished .hud { color: var(--text-secondary); }
 .banner[hidden] { display: none; }
 .lbl { font: 11px var(--font); line-height: 1.25; color: var(--text-secondary); background: color-mix(in srgb, var(--surface-1) 85%, transparent);
   padding: 1px 6px; border-radius: 6px; white-space: nowrap; pointer-events: none; }

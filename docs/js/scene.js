@@ -49,7 +49,7 @@ export class LabView {
     this.renderer.domElement.setAttribute('aria-label', opts.label || 'Lab floor');
     container.appendChild(this.renderer.domElement);
     this.labels = new CSS2DRenderer();
-    Object.assign(this.labels.domElement.style, { position: 'absolute', top: '0', left: '0', pointerEvents: 'none' });
+    Object.assign(this.labels.domElement.style, { position: 'absolute', top: '0', left: '0', pointerEvents: 'none', zIndex: '1' });
     container.appendChild(this.labels.domElement);
     this.controls = new OrbitControls(this.camera, this.renderer.domElement);
     this.controls.target.set(CENTER_X, 0, 0.25);
