@@ -1,0 +1,29 @@
+[
+ {
+  "id": "lab-6",
+  "plates": 6,
+  "steps": 40,
+  "makespan": {
+   "ours": 414.0,
+   "cp4tp": 1500.013
+  }
+ },
+ {
+  "id": "lab-12",
+  "plates": 12,
+  "steps": 80,
+  "makespan": {
+   "ours": 746.0,
+   "cp4tp": 2961.027
+  }
+ },
+ {
+  "id": "lab-24",
+  "plates": 24,
+  "steps": 160,
+  "makespan": {
+   "ours": 1445.0,
+   "cp4tp": 5917.054
+  }
+ }
+]

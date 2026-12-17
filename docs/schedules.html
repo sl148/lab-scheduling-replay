@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Schedules &amp; data · Lab scheduling replay</title>
+  <link rel="stylesheet" href="css/site.css">
+  <script src="vendor/d3.min.js"></script>
+</head>
+<body>
+  <header class="site"><div class="wrap">
+    <a class="brand" href="index.html">Lab scheduling replay</a>
+    <nav><a href="index.html">The lab</a><a href="replay.html">Replay</a><a href="schedules.html" aria-current="page">Schedules &amp; data</a></nav>
+  </div></header>
+
+  <main><div class="wrap">
+    <h1>The schedules</h1>
+    <p class="lead">One row per machine or robot arm, one bar per job, on the same time axis for both planners.</p>
+    <div class="controls">
+      <label for="batch">Batch</label>
+      <select id="batch"></select>
+      <ul class="legend" aria-label="Colors">
+        <li><span class="sw pcr"></span>PCR plate</li>
+        <li><span class="sw elisa"></span>ELISA plate</li>
+        <li><span class="sw cell"></span>Cell plate</li>
+        <li><span class="sw prep"></span>Reagent preparation</li>
+        <li><span class="sw temp"></span>Incubator temperature change</li>
+      </ul>
+    </div>
+    <p class="card" id="error" hidden></p>
+
+    <div class="stack">
+      <section class="card" id="card-ours">
+        <h2>Our planner: done in <span id="mk-ours">—</span> hours</h2>
+        <div class="gantt" id="gantt-ours"></div>
+      </section>
+      <section class="card" id="card-cp4tp">
+        <h2>CP4TP: done in <span id="mk-cp4tp">—</span> hours</h2>
+        <div class="gantt" id="gantt-cp4tp"></div>
+      </section>
+    </div>
+
+    <section>
+      <h2>All batch sizes</h2>
+      <p class="muted">Hours until every plate is finished (makespan). Each planner had 300 seconds and 16 GiB of memory per batch.</p>
+      <div class="card table-wrap">
+        <table class="data" id="sizes">
+          <thead><tr><th>Plates</th><th>Steps</th><th>Our planner (h)</th><th>CP4TP (h)</th><th>CP4TP ÷ ours</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="grid2">
+      <div class="card">
+        <h2>How the schedules were made</h2>
+        <ul class="rules">
+          <li>Both planners read the same lab description, written in PDDL (the standard planning language), and searched for a schedule that finishes every plate as early as possible.</li>
+          <li>Each planner ran once per batch with 300 seconds and 16 GiB of memory, on the same shared server.</li>
+          <li>Our planner found its first schedule in under 0.1 seconds and stopped by itself after 24–56 seconds, once it found no better one.</li>
+          <li>CP4TP (the TPSHE configuration, iterated with LAMA-2011) found one schedule per batch and did not improve on it before reaching its memory limit (6 plates) or the 300-second limit (12 and 24 plates).</li>
+          <li>The plans here are recordings: this site replays them and never runs a planner.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h2>How they were checked</h2>
+        <ul class="rules">
+          <li>Every schedule passes a checker of the lab rules that is independent of both planners: no machine or robot arm does two jobs at once, each plate's steps follow its recipe in order, a robot arm brings each plate to each step, a reagent lot is made before its plates use it, spins hold two PCR plates, and an incubator holds the temperature its step needs.</li>
+          <li>The checker runs again on every change to this site's repository.</li>
+          <li>The site's data files are built from the recorded plans by the same script, which refuses a plan that fails the check.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Data</h2>
+      <ul class="rules">
+        <li>Recorded plans, lab descriptions (PDDL) and the lab specification for each batch: <a href="https://github.com/sl148/lab-scheduling-replay/tree/main/recorded">recorded/</a> in the repository.</li>
+        <li>The generator of the lab description, the checker and the export script: <a href="https://github.com/sl148/lab-scheduling-replay/tree/main/tools">tools/</a>.</li>
+        <li>The data this site draws, one file per batch: <a href="data/lab-6.json">lab-6.json</a>, <a href="data/lab-12.json">lab-12.json</a>, <a href="data/lab-24.json">lab-24.json</a>.</li>
+      </ul>
+    </section>
+  </div></main>
+
+  <footer class="site"><div class="wrap">Illustrative lab: machine counts and step durations are not from a real lab. Built with three.js and d3.</div></footer>
+  <script type="module" src="js/schedules.js"></script>
+</body>
+</html>

@@ -1,0 +1,1332 @@
+{
+ "machines": {
+  "lh": 2,
+  "cf": 1,
+  "se": 1,
+  "tc": 2,
+  "inc": 3,
+  "wash": 1,
+  "rd": 1
+ },
+ "carriers": 2,
+ "handle": 3,
+ "switch": 15,
+ "start_temp": "t37",
+ "jobs": [
+  {
+   "plate": "pcr1",
+   "type": "PCR",
+   "steps": [
+    {
+     "step": "pcr1-1",
+     "name": "extract",
+     "kind": "lh",
+     "dur": 20,
+     "extra": null
+    },
+    {
+     "step": "pcr1-2",
+     "name": "spin",
+     "kind": "cf",
+     "dur": 10,
+     "extra": "pair"
+    },
+    {
+     "step": "pcr1-3",
+     "name": "setup",
+     "kind": "lh",
+     "dur": 15,
+     "extra": "mix",
+     "lot": "mix1"
+    },
+    {
+     "step": "pcr1-4",
+     "name": "seal",
+     "kind": "se",
+     "dur": 2,
+     "extra": null
+    },
+    {
+     "step": "pcr1-5",
+     "name": "cycle",
+     "kind": "tc",
+     "dur": 90,
+     "extra": null
+    },
+    {
+     "step": "pcr1-6",
+     "name": "read",
+     "kind": "rd",
+     "dur": 5,
+     "extra": null
+    }
+   ]
+  },
+  {
+   "plate": "elisa1",
+   "type": "ELISA",
+   "steps": [
+    {
+     "step": "elisa1-1",
+     "name": "add sample",
+     "kind": "lh",
+     "dur": 10,
+     "extra": null
+    },
+    {
+     "step": "elisa1-2",
+     "name": "incubate 1",
+     "kind": "inc",
+     "dur": 60,
+     "extra": "t25"
+    },
+    {
+     "step": "elisa1-3",
+     "name": "wash 1",
+     "kind": "wash",
+     "dur": 8,
+     "extra": null
+    },
+    {
+     "step": "elisa1-4",
+     "name": "add antibody",
+     "kind": "lh",
+     "dur": 10,
+     "extra": "ab",
+     "lot": "ab1"
+    },
+    {
+     "step": "elisa1-5",
+     "name": "incubate 2",
+     "kind": "inc",
+     "dur": 45,
+     "extra": "t25"
+    },
+    {
+     "step": "elisa1-6",
+     "name": "wash 2",
+     "kind": "wash",
+     "dur": 8,
+     "extra": null
+    },
+    {
+     "step": "elisa1-7",
+     "name": "add substrate",
+     "kind": "lh",
+     "dur": 10,
+     "extra": null
+    },
+    {
+     "step": "elisa1-8",
+     "name": "develop",
+     "kind": "inc",
+     "dur": 20,
+     "extra": "t25"
+    },
+    {
+     "step": "elisa1-9",
+     "name": "read",
+     "kind": "rd",
+     "dur": 5,
+     "extra": null
+    }
+   ]
+  },
+  {
+   "plate": "cell1",
+   "type": "CELL",
+   "steps": [
+    {
+     "step": "cell1-1",
+     "name": "seed cells",
+     "kind": "lh",
+     "dur": 15,
+     "extra": null
+    },
+    {
+     "step": "cell1-2",
+     "name": "incubate overnight",
+     "kind": "inc",
+     "dur": 240,
+     "extra": "t37"
+    },
+    {
+     "step": "cell1-3",
+     "name": "add compound",
+     "kind": "lh",
+     "dur": 12,
+     "extra": null
+    },
+    {
+     "step": "cell1-4",
+     "name": "incubate drug",
+     "kind": "inc",
+     "dur": 120,
+     "extra": "t37"
+    },
+    {
+     "step": "cell1-5",
+     "name": "read",
+     "kind": "rd",
+     "dur": 5,
+     "extra": null
+    }
+   ]
+  },
+  {
+   "plate": "pcr2",
+   "type": "PCR",
+   "steps": [
+    {
+     "step": "pcr2-1",
+     "name": "extract",
+     "kind": "lh",
+     "dur": 20,
+     "extra": null
+    },
+    {
+     "step": "pcr2-2",
+     "name": "spin",
+     "kind": "cf",
+     "dur": 10,
+     "extra": "pair"
+    },
+    {
+     "step": "pcr2-3",
+     "name": "setup",
+     "kind": "lh",
+     "dur": 15,
+     "extra": "mix",
+     "lot": "mix1"
+    },
+    {
+     "step": "pcr2-4",
+     "name": "seal",
+     "kind": "se",
+     "dur": 2,
+     "extra": null
+    },
+    {
+     "step": "pcr2-5",
+     "name": "cycle",
+     "kind": "tc",
+     "dur": 90,
+     "extra": null
+    },
+    {
+     "step": "pcr2-6",
+     "name": "read",
+     "kind": "rd",
+     "dur": 5,
+     "extra": null
+    }
+   ]
+  },
+  {
+   "plate": "elisa2",
+   "type": "ELISA",
+   "steps": [
+    {
+     "step": "elisa2-1",
+     "name": "add sample",
+     "kind": "lh",
+     "dur": 10,
+     "extra": null
+    },
+    {
+     "step": "elisa2-2",
+     "name": "incubate 1",
+     "kind": "inc",
+     "dur": 60,
+     "extra": "t25"
+    },
+    {
+     "step": "elisa2-3",
+     "name": "wash 1",
+     "kind": "wash",
+     "dur": 8,
+     "extra": null
+    },
+    {
+     "step": "elisa2-4",
+     "name": "add antibody",
+     "kind": "lh",
+     "dur": 10,
+     "extra": "ab",
+     "lot": "ab1"
+    },
+    {
+     "step": "elisa2-5",
+     "name": "incubate 2",
+     "kind": "inc",
+     "dur": 45,
+     "extra": "t25"
+    },
+    {
+     "step": "elisa2-6",
+     "name": "wash 2",
+     "kind": "wash",
+     "dur": 8,
+     "extra": null
+    },
+    {
+     "step": "elisa2-7",
+     "name": "add substrate",
+     "kind": "lh",
+     "dur": 10,
+     "extra": null
+    },
+    {
+     "step": "elisa2-8",
+     "name": "develop",
+     "kind": "inc",
+     "dur": 20,
+     "extra": "t25"
+    },
+    {
+     "step": "elisa2-9",
+     "name": "read",
+     "kind": "rd",
+     "dur": 5,
+     "extra": null
+    }
+   ]
+  },
+  {
+   "plate": "cell2",
+   "type": "CELL",
+   "steps": [
+    {
+     "step": "cell2-1",
+     "name": "seed cells",
+     "kind": "lh",
+     "dur": 15,
+     "extra": null
+    },
+    {
+     "step": "cell2-2",
+     "name": "incubate overnight",
+     "kind": "inc",
+     "dur": 240,
+     "extra": "t37"
+    },
+    {
+     "step": "cell2-3",
+     "name": "add compound",
+     "kind": "lh",
+     "dur": 12,
+     "extra": null
+    },
+    {
+     "step": "cell2-4",
+     "name": "incubate drug",
+     "kind": "inc",
+     "dur": 120,
+     "extra": "t37"
+    },
+    {
+     "step": "cell2-5",
+     "name": "read",
+     "kind": "rd",
+     "dur": 5,
+     "extra": null
+    }
+   ]
+  },
+  {
+   "plate": "pcr3",
+   "type": "PCR",
+   "steps": [
+    {
+     "step": "pcr3-1",
+     "name": "extract",
+     "kind": "lh",
+     "dur": 20,
+     "extra": null
+    },
+    {
+     "step": "pcr3-2",
+     "name": "spin",
+     "kind": "cf",
+     "dur": 10,
+     "extra": "pair"
+    },
+    {
+     "step": "pcr3-3",
+     "name": "setup",
+     "kind": "lh",
+     "dur": 15,
+     "extra": "mix",
+     "lot": "mix1"
+    },
+    {
+     "step": "pcr3-4",
+     "name": "seal",
+     "kind": "se",
+     "dur": 2,
+     "extra": null
+    },
+    {
+     "step": "pcr3-5",
+     "name": "cycle",
+     "kind": "tc",
+     "dur": 90,
+     "extra": null
+    },
+    {
+     "step": "pcr3-6",
+     "name": "read",
+     "kind": "rd",
+     "dur": 5,
+     "extra": null
+    }
+   ]
+  },
+  {
+   "plate": "elisa3",
+   "type": "ELISA",
+   "steps": [
+    {
+     "step": "elisa3-1",
+     "name": "add sample",
+     "kind": "lh",
+     "dur": 10,
+     "extra": null
+    },
+    {
+     "step": "elisa3-2",
+     "name": "incubate 1",
+     "kind": "inc",
+     "dur": 60,
+     "extra": "t25"
+    },
+    {
+     "step": "elisa3-3",
+     "name": "wash 1",
+     "kind": "wash",
+     "dur": 8,
+     "extra": null
+    },
+    {
+     "step": "elisa3-4",
+     "name": "add antibody",
+     "kind": "lh",
+     "dur": 10,
+     "extra": "ab",
+     "lot": "ab1"
+    },
+    {
+     "step": "elisa3-5",
+     "name": "incubate 2",
+     "kind": "inc",
+     "dur": 45,
+     "extra": "t25"
+    },
+    {
+     "step": "elisa3-6",
+     "name": "wash 2",
+     "kind": "wash",
+     "dur": 8,
+     "extra": null
+    },
+    {
+     "step": "elisa3-7",
+     "name": "add substrate",
+     "kind": "lh",
+     "dur": 10,
+     "extra": null
+    },
+    {
+     "step": "elisa3-8",
+     "name": "develop",
+     "kind": "inc",
+     "dur": 20,
+     "extra": "t25"
+    },
+    {
+     "step": "elisa3-9",
+     "name": "read",
+     "kind": "rd",
+     "dur": 5,
+     "extra": null
+    }
+   ]
+  },
+  {
+   "plate": "cell3",
+   "type": "CELL",
+   "steps": [
+    {
+     "step": "cell3-1",
+     "name": "seed cells",
+     "kind": "lh",
+     "dur": 15,
+     "extra": null
+    },
+    {
+     "step": "cell3-2",
+     "name": "incubate overnight",
+     "kind": "inc",
+     "dur": 240,
+     "extra": "t37"
+    },
+    {
+     "step": "cell3-3",
+     "name": "add compound",
+     "kind": "lh",
+     "dur": 12,
+     "extra": null
+    },
+    {
+     "step": "cell3-4",
+     "name": "incubate drug",
+     "kind": "inc",
+     "dur": 120,
+     "extra": "t37"
+    },
+    {
+     "step": "cell3-5",
+     "name": "read",
+     "kind": "rd",
+     "dur": 5,
+     "extra": null
+    }
+   ]
+  },
+  {
+   "plate": "pcr4",
+   "type": "PCR",
+   "steps": [
+    {
+     "step": "pcr4-1",
+     "name": "extract",
+     "kind": "lh",
+     "dur": 20,
+     "extra": null
+    },
+    {
+     "step": "pcr4-2",
+     "name": "spin",
+     "kind": "cf",
+     "dur": 10,
+     "extra": "pair"
+    },
+    {
+     "step": "pcr4-3",
+     "name": "setup",
+     "kind": "lh",
+     "dur": 15,
+     "extra": "mix",
+     "lot": "mix1"
+    },
+    {
+     "step": "pcr4-4",
+     "name": "seal",
+     "kind": "se",
+     "dur": 2,
+     "extra": null
+    },
+    {
+     "step": "pcr4-5",
+     "name": "cycle",
+     "kind": "tc",
+     "dur": 90,
+     "extra": null
+    },
+    {
+     "step": "pcr4-6",
+     "name": "read",
+     "kind": "rd",
+     "dur": 5,
+     "extra": null
+    }
+   ]
+  },
+  {
+   "plate": "elisa4",
+   "type": "ELISA",
+   "steps": [
+    {
+     "step": "elisa4-1",
+     "name": "add sample",
+     "kind": "lh",
+     "dur": 10,
+     "extra": null
+    },
+    {
+     "step": "elisa4-2",
+     "name": "incubate 1",
+     "kind": "inc",
+     "dur": 60,
+     "extra": "t25"
+    },
+    {
+     "step": "elisa4-3",
+     "name": "wash 1",
+     "kind": "wash",
+     "dur": 8,
+     "extra": null
+    },
+    {
+     "step": "elisa4-4",
+     "name": "add antibody",
+     "kind": "lh",
+     "dur": 10,
+     "extra": "ab",
+     "lot": "ab1"
+    },
+    {
+     "step": "elisa4-5",
+     "name": "incubate 2",
+     "kind": "inc",
+     "dur": 45,
+     "extra": "t25"
+    },
+    {
+     "step": "elisa4-6",
+     "name": "wash 2",
+     "kind": "wash",
+     "dur": 8,
+     "extra": null
+    },
+    {
+     "step": "elisa4-7",
+     "name": "add substrate",
+     "kind": "lh",
+     "dur": 10,
+     "extra": null
+    },
+    {
+     "step": "elisa4-8",
+     "name": "develop",
+     "kind": "inc",
+     "dur": 20,
+     "extra": "t25"
+    },
+    {
+     "step": "elisa4-9",
+     "name": "read",
+     "kind": "rd",
+     "dur": 5,
+     "extra": null
+    }
+   ]
+  },
+  {
+   "plate": "cell4",
+   "type": "CELL",
+   "steps": [
+    {
+     "step": "cell4-1",
+     "name": "seed cells",
+     "kind": "lh",
+     "dur": 15,
+     "extra": null
+    },
+    {
+     "step": "cell4-2",
+     "name": "incubate overnight",
+     "kind": "inc",
+     "dur": 240,
+     "extra": "t37"
+    },
+    {
+     "step": "cell4-3",
+     "name": "add compound",
+     "kind": "lh",
+     "dur": 12,
+     "extra": null
+    },
+    {
+     "step": "cell4-4",
+     "name": "incubate drug",
+     "kind": "inc",
+     "dur": 120,
+     "extra": "t37"
+    },
+    {
+     "step": "cell4-5",
+     "name": "read",
+     "kind": "rd",
+     "dur": 5,
+     "extra": null
+    }
+   ]
+  },
+  {
+   "plate": "pcr5",
+   "type": "PCR",
+   "steps": [
+    {
+     "step": "pcr5-1",
+     "name": "extract",
+     "kind": "lh",
+     "dur": 20,
+     "extra": null
+    },
+    {
+     "step": "pcr5-2",
+     "name": "spin",
+     "kind": "cf",
+     "dur": 10,
+     "extra": "pair"
+    },
+    {
+     "step": "pcr5-3",
+     "name": "setup",
+     "kind": "lh",
+     "dur": 15,
+     "extra": "mix",
+     "lot": "mix2"
+    },
+    {
+     "step": "pcr5-4",
+     "name": "seal",
+     "kind": "se",
+     "dur": 2,
+     "extra": null
+    },
+    {
+     "step": "pcr5-5",
+     "name": "cycle",
+     "kind": "tc",
+     "dur": 90,
+     "extra": null
+    },
+    {
+     "step": "pcr5-6",
+     "name": "read",
+     "kind": "rd",
+     "dur": 5,
+     "extra": null
+    }
+   ]
+  },
+  {
+   "plate": "elisa5",
+   "type": "ELISA",
+   "steps": [
+    {
+     "step": "elisa5-1",
+     "name": "add sample",
+     "kind": "lh",
+     "dur": 10,
+     "extra": null
+    },
+    {
+     "step": "elisa5-2",
+     "name": "incubate 1",
+     "kind": "inc",
+     "dur": 60,
+     "extra": "t25"
+    },
+    {
+     "step": "elisa5-3",
+     "name": "wash 1",
+     "kind": "wash",
+     "dur": 8,
+     "extra": null
+    },
+    {
+     "step": "elisa5-4",
+     "name": "add antibody",
+     "kind": "lh",
+     "dur": 10,
+     "extra": "ab",
+     "lot": "ab2"
+    },
+    {
+     "step": "elisa5-5",
+     "name": "incubate 2",
+     "kind": "inc",
+     "dur": 45,
+     "extra": "t25"
+    },
+    {
+     "step": "elisa5-6",
+     "name": "wash 2",
+     "kind": "wash",
+     "dur": 8,
+     "extra": null
+    },
+    {
+     "step": "elisa5-7",
+     "name": "add substrate",
+     "kind": "lh",
+     "dur": 10,
+     "extra": null
+    },
+    {
+     "step": "elisa5-8",
+     "name": "develop",
+     "kind": "inc",
+     "dur": 20,
+     "extra": "t25"
+    },
+    {
+     "step": "elisa5-9",
+     "name": "read",
+     "kind": "rd",
+     "dur": 5,
+     "extra": null
+    }
+   ]
+  },
+  {
+   "plate": "cell5",
+   "type": "CELL",
+   "steps": [
+    {
+     "step": "cell5-1",
+     "name": "seed cells",
+     "kind": "lh",
+     "dur": 15,
+     "extra": null
+    },
+    {
+     "step": "cell5-2",
+     "name": "incubate overnight",
+     "kind": "inc",
+     "dur": 240,
+     "extra": "t37"
+    },
+    {
+     "step": "cell5-3",
+     "name": "add compound",
+     "kind": "lh",
+     "dur": 12,
+     "extra": null
+    },
+    {
+     "step": "cell5-4",
+     "name": "incubate drug",
+     "kind": "inc",
+     "dur": 120,
+     "extra": "t37"
+    },
+    {
+     "step": "cell5-5",
+     "name": "read",
+     "kind": "rd",
+     "dur": 5,
+     "extra": null
+    }
+   ]
+  },
+  {
+   "plate": "pcr6",
+   "type": "PCR",
+   "steps": [
+    {
+     "step": "pcr6-1",
+     "name": "extract",
+     "kind": "lh",
+     "dur": 20,
+     "extra": null
+    },
+    {
+     "step": "pcr6-2",
+     "name": "spin",
+     "kind": "cf",
+     "dur": 10,
+     "extra": "pair"
+    },
+    {
+     "step": "pcr6-3",
+     "name": "setup",
+     "kind": "lh",
+     "dur": 15,
+     "extra": "mix",
+     "lot": "mix2"
+    },
+    {
+     "step": "pcr6-4",
+     "name": "seal",
+     "kind": "se",
+     "dur": 2,
+     "extra": null
+    },
+    {
+     "step": "pcr6-5",
+     "name": "cycle",
+     "kind": "tc",
+     "dur": 90,
+     "extra": null
+    },
+    {
+     "step": "pcr6-6",
+     "name": "read",
+     "kind": "rd",
+     "dur": 5,
+     "extra": null
+    }
+   ]
+  },
+  {
+   "plate": "elisa6",
+   "type": "ELISA",
+   "steps": [
+    {
+     "step": "elisa6-1",
+     "name": "add sample",
+     "kind": "lh",
+     "dur": 10,
+     "extra": null
+    },
+    {
+     "step": "elisa6-2",
+     "name": "incubate 1",
+     "kind": "inc",
+     "dur": 60,
+     "extra": "t25"
+    },
+    {
+     "step": "elisa6-3",
+     "name": "wash 1",
+     "kind": "wash",
+     "dur": 8,
+     "extra": null
+    },
+    {
+     "step": "elisa6-4",
+     "name": "add antibody",
+     "kind": "lh",
+     "dur": 10,
+     "extra": "ab",
+     "lot": "ab2"
+    },
+    {
+     "step": "elisa6-5",
+     "name": "incubate 2",
+     "kind": "inc",
+     "dur": 45,
+     "extra": "t25"
+    },
+    {
+     "step": "elisa6-6",
+     "name": "wash 2",
+     "kind": "wash",
+     "dur": 8,
+     "extra": null
+    },
+    {
+     "step": "elisa6-7",
+     "name": "add substrate",
+     "kind": "lh",
+     "dur": 10,
+     "extra": null
+    },
+    {
+     "step": "elisa6-8",
+     "name": "develop",
+     "kind": "inc",
+     "dur": 20,
+     "extra": "t25"
+    },
+    {
+     "step": "elisa6-9",
+     "name": "read",
+     "kind": "rd",
+     "dur": 5,
+     "extra": null
+    }
+   ]
+  },
+  {
+   "plate": "cell6",
+   "type": "CELL",
+   "steps": [
+    {
+     "step": "cell6-1",
+     "name": "seed cells",
+     "kind": "lh",
+     "dur": 15,
+     "extra": null
+    },
+    {
+     "step": "cell6-2",
+     "name": "incubate overnight",
+     "kind": "inc",
+     "dur": 240,
+     "extra": "t37"
+    },
+    {
+     "step": "cell6-3",
+     "name": "add compound",
+     "kind": "lh",
+     "dur": 12,
+     "extra": null
+    },
+    {
+     "step": "cell6-4",
+     "name": "incubate drug",
+     "kind": "inc",
+     "dur": 120,
+     "extra": "t37"
+    },
+    {
+     "step": "cell6-5",
+     "name": "read",
+     "kind": "rd",
+     "dur": 5,
+     "extra": null
+    }
+   ]
+  },
+  {
+   "plate": "pcr7",
+   "type": "PCR",
+   "steps": [
+    {
+     "step": "pcr7-1",
+     "name": "extract",
+     "kind": "lh",
+     "dur": 20,
+     "extra": null
+    },
+    {
+     "step": "pcr7-2",
+     "name": "spin",
+     "kind": "cf",
+     "dur": 10,
+     "extra": "pair"
+    },
+    {
+     "step": "pcr7-3",
+     "name": "setup",
+     "kind": "lh",
+     "dur": 15,
+     "extra": "mix",
+     "lot": "mix2"
+    },
+    {
+     "step": "pcr7-4",
+     "name": "seal",
+     "kind": "se",
+     "dur": 2,
+     "extra": null
+    },
+    {
+     "step": "pcr7-5",
+     "name": "cycle",
+     "kind": "tc",
+     "dur": 90,
+     "extra": null
+    },
+    {
+     "step": "pcr7-6",
+     "name": "read",
+     "kind": "rd",
+     "dur": 5,
+     "extra": null
+    }
+   ]
+  },
+  {
+   "plate": "elisa7",
+   "type": "ELISA",
+   "steps": [
+    {
+     "step": "elisa7-1",
+     "name": "add sample",
+     "kind": "lh",
+     "dur": 10,
+     "extra": null
+    },
+    {
+     "step": "elisa7-2",
+     "name": "incubate 1",
+     "kind": "inc",
+     "dur": 60,
+     "extra": "t25"
+    },
+    {
+     "step": "elisa7-3",
+     "name": "wash 1",
+     "kind": "wash",
+     "dur": 8,
+     "extra": null
+    },
+    {
+     "step": "elisa7-4",
+     "name": "add antibody",
+     "kind": "lh",
+     "dur": 10,
+     "extra": "ab",
+     "lot": "ab2"
+    },
+    {
+     "step": "elisa7-5",
+     "name": "incubate 2",
+     "kind": "inc",
+     "dur": 45,
+     "extra": "t25"
+    },
+    {
+     "step": "elisa7-6",
+     "name": "wash 2",
+     "kind": "wash",
+     "dur": 8,
+     "extra": null
+    },
+    {
+     "step": "elisa7-7",
+     "name": "add substrate",
+     "kind": "lh",
+     "dur": 10,
+     "extra": null
+    },
+    {
+     "step": "elisa7-8",
+     "name": "develop",
+     "kind": "inc",
+     "dur": 20,
+     "extra": "t25"
+    },
+    {
+     "step": "elisa7-9",
+     "name": "read",
+     "kind": "rd",
+     "dur": 5,
+     "extra": null
+    }
+   ]
+  },
+  {
+   "plate": "cell7",
+   "type": "CELL",
+   "steps": [
+    {
+     "step": "cell7-1",
+     "name": "seed cells",
+     "kind": "lh",
+     "dur": 15,
+     "extra": null
+    },
+    {
+     "step": "cell7-2",
+     "name": "incubate overnight",
+     "kind": "inc",
+     "dur": 240,
+     "extra": "t37"
+    },
+    {
+     "step": "cell7-3",
+     "name": "add compound",
+     "kind": "lh",
+     "dur": 12,
+     "extra": null
+    },
+    {
+     "step": "cell7-4",
+     "name": "incubate drug",
+     "kind": "inc",
+     "dur": 120,
+     "extra": "t37"
+    },
+    {
+     "step": "cell7-5",
+     "name": "read",
+     "kind": "rd",
+     "dur": 5,
+     "extra": null
+    }
+   ]
+  },
+  {
+   "plate": "pcr8",
+   "type": "PCR",
+   "steps": [
+    {
+     "step": "pcr8-1",
+     "name": "extract",
+     "kind": "lh",
+     "dur": 20,
+     "extra": null
+    },
+    {
+     "step": "pcr8-2",
+     "name": "spin",
+     "kind": "cf",
+     "dur": 10,
+     "extra": "pair"
+    },
+    {
+     "step": "pcr8-3",
+     "name": "setup",
+     "kind": "lh",
+     "dur": 15,
+     "extra": "mix",
+     "lot": "mix2"
+    },
+    {
+     "step": "pcr8-4",
+     "name": "seal",
+     "kind": "se",
+     "dur": 2,
+     "extra": null
+    },
+    {
+     "step": "pcr8-5",
+     "name": "cycle",
+     "kind": "tc",
+     "dur": 90,
+     "extra": null
+    },
+    {
+     "step": "pcr8-6",
+     "name": "read",
+     "kind": "rd",
+     "dur": 5,
+     "extra": null
+    }
+   ]
+  },
+  {
+   "plate": "elisa8",
+   "type": "ELISA",
+   "steps": [
+    {
+     "step": "elisa8-1",
+     "name": "add sample",
+     "kind": "lh",
+     "dur": 10,
+     "extra": null
+    },
+    {
+     "step": "elisa8-2",
+     "name": "incubate 1",
+     "kind": "inc",
+     "dur": 60,
+     "extra": "t25"
+    },
+    {
+     "step": "elisa8-3",
+     "name": "wash 1",
+     "kind": "wash",
+     "dur": 8,
+     "extra": null
+    },
+    {
+     "step": "elisa8-4",
+     "name": "add antibody",
+     "kind": "lh",
+     "dur": 10,
+     "extra": "ab",
+     "lot": "ab2"
+    },
+    {
+     "step": "elisa8-5",
+     "name": "incubate 2",
+     "kind": "inc",
+     "dur": 45,
+     "extra": "t25"
+    },
+    {
+     "step": "elisa8-6",
+     "name": "wash 2",
+     "kind": "wash",
+     "dur": 8,
+     "extra": null
+    },
+    {
+     "step": "elisa8-7",
+     "name": "add substrate",
+     "kind": "lh",
+     "dur": 10,
+     "extra": null
+    },
+    {
+     "step": "elisa8-8",
+     "name": "develop",
+     "kind": "inc",
+     "dur": 20,
+     "extra": "t25"
+    },
+    {
+     "step": "elisa8-9",
+     "name": "read",
+     "kind": "rd",
+     "dur": 5,
+     "extra": null
+    }
+   ]
+  },
+  {
+   "plate": "cell8",
+   "type": "CELL",
+   "steps": [
+    {
+     "step": "cell8-1",
+     "name": "seed cells",
+     "kind": "lh",
+     "dur": 15,
+     "extra": null
+    },
+    {
+     "step": "cell8-2",
+     "name": "incubate overnight",
+     "kind": "inc",
+     "dur": 240,
+     "extra": "t37"
+    },
+    {
+     "step": "cell8-3",
+     "name": "add compound",
+     "kind": "lh",
+     "dur": 12,
+     "extra": null
+    },
+    {
+     "step": "cell8-4",
+     "name": "incubate drug",
+     "kind": "inc",
+     "dur": 120,
+     "extra": "t37"
+    },
+    {
+     "step": "cell8-5",
+     "name": "read",
+     "kind": "rd",
+     "dur": 5,
+     "extra": null
+    }
+   ]
+  }
+ ],
+ "lots": [
+  {
+   "lot": "mix1",
+   "name": "master mix",
+   "dur": 20,
+   "kind": "lh"
+  },
+  {
+   "lot": "mix2",
+   "name": "master mix",
+   "dur": 20,
+   "kind": "lh"
+  },
+  {
+   "lot": "ab1",
+   "name": "antibody",
+   "dur": 15,
+   "kind": "lh"
+  },
+  {
+   "lot": "ab2",
+   "name": "antibody",
+   "dur": 15,
+   "kind": "lh"
+  }
+ ],
+ "labels": {
+  "lh": "liquid handler",
+  "cf": "centrifuge",
+  "se": "plate sealer",
+  "tc": "thermocycler",
+  "inc": "incubator",
+  "wash": "plate washer",
+  "rd": "plate reader"
+ }
+}

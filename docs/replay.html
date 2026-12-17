@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Replay · Lab scheduling replay</title>
+  <link rel="stylesheet" href="css/site.css">
+  <script type="importmap">{ "imports": { "three": "./vendor/three.module.js" } }</script>
+</head>
+<body>
+  <header class="site"><div class="wrap">
+    <a class="brand" href="index.html">Lab scheduling replay</a>
+    <nav><a href="index.html">The lab</a><a href="replay.html" aria-current="page">Replay</a><a href="schedules.html">Schedules &amp; data</a></nav>
+  </div></header>
+
+  <main><div class="wrap">
+    <h1>Same lab, same plates, two schedules</h1>
+    <p class="lead">Both labs run the same <b id="plates-n">12</b> plates with the same machines. With our planner's schedule every plate is done after <b id="finish-ours">—</b> hours; with CP4TP's, after <b id="finish-cp4tp">—</b> hours.</p>
+
+    <div class="controls" role="group" aria-label="Replay controls">
+      <button class="btn primary" id="play" type="button">Play</button>
+      <button class="btn" id="restart" type="button">Restart</button>
+      <label for="batch">Batch</label>
+      <select id="batch"></select>
+      <label for="speed">Speed</label>
+      <select id="speed">
+        <option value="0.25">15 lab-min per second</option>
+        <option value="0.5" selected>30 lab-min per second</option>
+        <option value="1">1 lab-hour per second</option>
+        <option value="2">2 lab-hours per second</option>
+        <option value="4">4 lab-hours per second</option>
+      </select>
+      <div class="scrub"><span class="clock" id="clock" aria-live="off">0:00</span><input id="scrub" type="range" min="0" max="1" step="1" value="0" aria-label="Lab time"></div>
+    </div>
+    <ul class="legend" aria-label="Colors">
+      <li><span class="sw pcr"></span>PCR plate</li>
+      <li><span class="sw elisa"></span>ELISA plate</li>
+      <li><span class="sw cell"></span>Cell plate</li>
+      <li><span class="sw prep"></span>Reagent preparation or temperature change</li>
+    </ul>
+    <p class="muted small">A machine's top light takes the color of the plate it is working on, and its label says what it is doing. Drag to turn the view; both labs turn together.</p>
+    <p class="card" id="error" hidden></p>
+
+    <div class="labs">
+      <div class="lab" data-plan="ours">
+        <div class="hud"><span class="name">Our planner</span><span class="count">—</span></div>
+        <div class="view"></div>
+        <div class="banner" hidden></div>
+        <div class="progress"><div></div></div>
+      </div>
+      <div class="lab" data-plan="cp4tp">
+        <div class="hud"><span class="name">CP4TP</span><span class="count">—</span></div>
+        <div class="view"></div>
+        <div class="banner" hidden></div>
+        <div class="progress"><div></div></div>
+      </div>
+    </div>
+
+    <p class="muted small" style="margin-top:14px">Every move in this replay comes from a recorded schedule that passes the lab rules (<a href="schedules.html">how they are checked</a>). The floor layout is for looks only: in the lab model every arm move takes 3 minutes wherever the two machines stand, and an arm's empty ride to its next pick-up takes no time. Each arm has its own rail, since the model does not keep the arms out of each other's way.</p>
+  </div></main>
+
+  <footer class="site"><div class="wrap">Illustrative lab: machine counts and step durations are not from a real lab. Built with three.js and d3.</div></footer>
+  <script type="module" src="js/replay.js"></script>
+</body>
+</html>

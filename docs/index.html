@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lab scheduling replay</title>
+  <meta name="description" content="A simulated wet lab where an automated planner decides which machine does what, and when. Recorded schedules from two planners, replayed in 3D.">
+  <link rel="stylesheet" href="css/site.css">
+  <script type="importmap">{ "imports": { "three": "./vendor/three.module.js" } }</script>
+</head>
+<body>
+  <header class="site"><div class="wrap">
+    <a class="brand" href="index.html">Lab scheduling replay</a>
+    <nav><a href="index.html" aria-current="page">The lab</a><a href="replay.html">Replay</a><a href="schedules.html">Schedules &amp; data</a></nav>
+  </div></header>
+
+  <main><div class="wrap">
+    <h1>Who does what, and when, in an automated lab</h1>
+    <p class="lead">Plates for three kinds of assay share 11 machines and 2 robot arms. A planner decides which machine takes which plate, in what order, and when to prepare reagents or change an incubator's temperature. With <b id="hl-plates">12</b> plates, our planner's schedule finishes everything in <b id="hl-ours">—</b> hours; the schedule from CP4TP, a standard planner, takes <b id="hl-cp4tp">—</b> hours.</p>
+    <p style="display:flex;gap:10px;flex-wrap:wrap;margin:0 0 26px"><a class="btn primary" href="replay.html">Watch the replay</a><a class="btn" href="schedules.html">See the schedules</a></p>
+
+    <section class="lab" id="floor">
+      <div class="hud"><span class="name">The lab floor</span><span class="count">Drag to turn, scroll to zoom</span></div>
+      <div class="view"></div>
+    </section>
+    <p class="card" id="error" hidden></p>
+
+    <section class="grid2">
+      <div class="card">
+        <h2>The machines</h2>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Machine</th><th>Count</th><th style="text-align:left">What it does here</th></tr></thead>
+            <tbody>
+              <tr><td>Liquid handler</td><td>2</td><td style="text-align:left">Pipettes samples and reagents, and prepares the shared reagent lots</td></tr>
+              <tr><td>Centrifuge</td><td>1</td><td style="text-align:left">Spins two PCR plates at a time, so it stays balanced</td></tr>
+              <tr><td>Plate sealer</td><td>1</td><td style="text-align:left">Seals PCR plates before cycling</td></tr>
+              <tr><td>Thermocycler</td><td>2</td><td style="text-align:left">Runs the 90-minute PCR program</td></tr>
+              <tr><td>Incubator</td><td>3</td><td style="text-align:left">Holds plates at 37 °C (cells) or 25 °C (ELISA); one temperature at a time</td></tr>
+              <tr><td>Plate washer</td><td>1</td><td style="text-align:left">Washes ELISA plates between steps</td></tr>
+              <tr><td>Plate reader</td><td>1</td><td style="text-align:left">Reads every plate at the end</td></tr>
+              <tr><td>Robot arm on a rail</td><td>2</td><td style="text-align:left">Brings a plate to its next machine (3 min per move)</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="card">
+        <h2>What links the plates</h2>
+        <ul class="rules">
+          <li><b>Shared reagents.</b> One master-mix lot serves up to 4 PCR plates and one antibody lot up to 4 ELISA plates. A liquid handler has to make the lot before those plates can use it.</li>
+          <li><b>Balanced spins.</b> The centrifuge only runs with two PCR plates in it, so one plate may wait for another.</li>
+          <li><b>Incubator temperature.</b> Cell plates need 37 °C and ELISA plates 25 °C. Changing an incubator takes 15 minutes, so grouping plates by temperature saves time.</li>
+        </ul>
+        <h3 style="margin-top:16px">What the planner decides</h3>
+        <p class="muted" style="margin:0">Which machine and which robot arm each step uses, the order plates go in, when each reagent lot is made, which PCR plates spin together, and when each incubator changes temperature, so that the last plate is finished as early as possible.</p>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>The three recipes</h2>
+      <p class="muted" style="margin-top:0">Each plate follows its assay's steps in order. Minutes are per step.</p>
+      <div id="recipes"></div>
+    </section>
+
+    <section class="card">
+      <h2>About this lab</h2>
+      <ul class="rules">
+        <li>The lab is illustrative: machine counts and step durations are chosen to be plausible, not taken from a real lab.</li>
+        <li>Batches of 6, 12 and 24 plates hold a third of each assay.</li>
+        <li>The site replays recorded schedules; it never runs a planner. Every schedule passes an independent check of the lab rules (<a href="schedules.html">details</a>).</li>
+      </ul>
+    </section>
+  </div></main>
+
+  <footer class="site"><div class="wrap">Illustrative lab: machine counts and step durations are not from a real lab. Built with three.js and d3.</div></footer>
+  <script type="module" src="js/home.js"></script>
+</body>
+</html>
