@@ -7,19 +7,19 @@ import { CSS2DRenderer, CSS2DObject } from './../vendor/CSS2DRenderer.js';
 import { cssVar, ASSAY_VAR } from './lab.js';
 
 const LAYOUT = {
-  lh1: [-6.0, -1], lh2: [-3.6, -1], cf1: [-1.3, -1], se1: [0.8, -1], tc1: [3.0, -1], tc2: [5.2, -1],
-  inc1: [-6.3, 1], inc2: [-4.0, 1], inc3: [-1.7, 1], wash1: [0.7, 1], rd1: [3.1, 1],
-  store: [-8.7, 0], done: [7.6, 0],
+  lh1: [-3.6, -1], lh2: [-1.7, -1], cf1: [-0.1, -1], se1: [0.95, -1], tc1: [2.1, -1], tc2: [3.4, -1],
+  inc1: [-3.4, 1], inc2: [-1.9, 1], inc3: [-0.4, 1], wash1: [1.05, 1], rd1: [2.45, 1],
+  store: [-5.4, 0], done: [5.2, 0],
 };
-const CENTER_X = -0.55, FLOOR_W = 19.5, FLOOR_D = 8.6;
-const ROW_Z = 2.4;       // distance of each machine row from the aisle's center line
+const CENTER_X = -0.1, FLOOR_W = 13.4, FLOOR_D = 7.0;
+const ROW_Z = 1.95;      // distance of each machine row from the aisle's center line
 const SIZE = {           // width, height, depth
   lh: [1.5, 0.9, 1.0], cf: [0.9, 0.6, 0.9], se: [0.8, 0.55, 0.7], tc: [1.0, 0.55, 0.85], inc: [1.2, 1.15, 1.0],
   wash: [1.1, 0.65, 0.9], rd: [0.95, 0.55, 0.9],
 };
 const PLATE = [0.42, 0.07, 0.3];
 const RAIL_Z = 0.3;                  // the two rails, either side of the aisle's center line
-const RAIL_X = [-7.7, 6.6];          // where a carriage can go
+const RAIL_X = [-4.4, 4.2];          // where a carriage can go
 const REST = { ext: 0.4, y: 1.15 };  // boom drawn in and raised, for travel
 
 export class LabView {
@@ -49,7 +49,7 @@ export class LabView {
     Object.assign(this.labels.domElement.style, { position: 'absolute', top: '0', left: '0', pointerEvents: 'none' });
     container.appendChild(this.labels.domElement);
     this.controls = new OrbitControls(this.camera, this.renderer.domElement);
-    this.controls.target.set(CENTER_X, 0, 1.15);
+    this.controls.target.set(CENTER_X, 0, 0.25);
     this.controls.enableDamping = true;
     this.controls.maxPolarAngle = Math.PI * 0.45;
     this.controls.minDistance = 6;
@@ -72,7 +72,7 @@ export class LabView {
     floor.position.set(CENTER_X, 0, 0);
     floor.receiveShadow = true;
     this.scene.add(floor);
-    const aisle = new THREE.Mesh(new THREE.PlaneGeometry(FLOOR_W - 3.2, 1.5),
+    const aisle = new THREE.Mesh(new THREE.PlaneGeometry(FLOOR_W - 3.0, 1.3),
       new THREE.MeshStandardMaterial({ color: dark ? 0x303030 : 0xe4e4df, roughness: 0.95 }));
     aisle.rotation.x = -Math.PI / 2;
     aisle.position.set(CENTER_X, 0.002, 0);
@@ -213,7 +213,7 @@ export class LabView {
     const elev = THREE.MathUtils.degToRad(50);
     const byW = (FLOOR_W * 0.5 + 0.2) / Math.tan(hfov / 2);
     const byD = (FLOOR_D * Math.sin(elev) * 0.5 + 0.6) / Math.tan(vfov / 2);
-    const dist = Math.max(byW, byD) * 0.9;
+    const dist = Math.max(byW, byD) * 0.93;
     const tgt = this.controls.target;
     this.camera.position.set(tgt.x, tgt.y + dist * Math.sin(elev), tgt.z + dist * Math.cos(elev));
     this.camera.lookAt(tgt);
@@ -261,16 +261,16 @@ export class LabView {
         if (job.kind === 'step') {
           const plates = job.plates || [job.plate];
           color = this.colors[tl.type.get(plates[0])];
-          line = plates.map((p) => p.toUpperCase()).join(' + ') + ': ' + job.what;
+          line = plates.map((p) => p.toUpperCase()).join(' + ');
         } else if (job.kind === 'prep') {
-          color = this.colors.neutral; line = job.what;
+          color = this.colors.neutral; line = 'reagent';
         } else if (job.kind === 'temp') {
           color = this.colors.neutral; line = `${job.temp_from} → ${job.temp_to} °C`;
         }
       }
       if (m.def.kind === 'inc' && !(job && job.kind === 'temp')) {
         const temp = tl.temperature(id, t).temp;
-        line = line ? `${temp} °C\n${line}` : `${temp} °C`;
+        line = line ? `${temp} °C · ${line}` : `${temp} °C`;
       }
       const pulse = job && job.kind === 'temp' ? 0.55 + 0.45 * Math.sin(t * 2.2) : 1;
       if (color) { m.light.emissive.copy(color).multiplyScalar(0.9 * pulse); m.light.color.copy(color); }
@@ -328,7 +328,7 @@ export class LabView {
           pl.mesh.position.set(base.x + (place === 'cf1' ? (k ? 0.2 : -0.2) : 0), m.top + PLATE[1] / 2, base.z);
         } else {        // waiting beside the machine, toward the aisle
           const q = place === 'cf1' ? k - 2 : k - 1;
-          pl.mesh.position.set(base.x - 0.5 + (q % 3) * 0.5, 0.04 + Math.floor(q / 3) * 0.09, base.z - m.side * 1.0);
+          pl.mesh.position.set(base.x - 0.45 + (q % 3) * 0.45, 0.04 + Math.floor(q / 3) * 0.09, base.z - m.side * 0.85);
         }
       });
     }

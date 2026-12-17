@@ -2,6 +2,7 @@
 // schedule found so far plotted against planning time. 2) When both have stopped: the same batch in two copies of the
 // lab on one clock, and both schedules as Gantt charts with the replay's time marked.
 // URL: ?lab=lab-12&vs=optic, plus p=SECONDS (freeze planning there) or t=MINUTES (skip to the results, paused at t).
+// Planning plays as a time-lapse that speeds up: planning time tp = A (Q^r - 1) after r real seconds (300 s at r = 10).
 import { loadIndex, loadLab, Timeline, hm, hours1 } from './lab.js';
 import { LabView } from './scene.js';
 import { drawGantt } from './gantt.js';
@@ -10,13 +11,14 @@ const d3 = window.d3;
 const $ = (s) => document.querySelector(s);
 const params = new URLSearchParams(location.search);
 const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-const ORDER = ['ours', 'optic', 'tfd', 'cp4tp', 'aries', 'schedulestream'];
 const LIMIT = 300;
+const Q = 1.708, A = 1 / (Q - 1);
+const lapse = (r) => A * (Math.pow(Q, r) - 1);
 
 const S = {
   lab: null, vs: 'optic', last: null,
-  plan: { tp: 0, speed: 10, running: false, end: 0, frozen: false },
-  replay: { t: 0, playing: false, speed: 0.5, max: 1, views: [], charts: [], shown: false },
+  plan: { tp: 0, r: 0, running: false, end: 0, frozen: false },
+  replay: { t: 0, playing: false, speed: 1, max: 1, views: [], charts: [], shown: false },
   plot: null,
 };
 
@@ -25,28 +27,18 @@ const clock = (s) => (s < 100 ? s.toFixed(1) : Math.round(s)) + ' s';
 
 async function start() {
   const index = await loadIndex();
-  const sel = $('#batch');
-  for (const r of index) sel.appendChild(new Option(`${r.plates} plates`, r.id));
-  sel.value = params.get('lab') || 'lab-12';
-  if (!sel.value) sel.value = index[0].id;
-  const vs = $('#vs');
-  vs.value = params.get('vs') || 'optic';
-  if (!vs.value) vs.value = 'optic';
-  const go = () => {
-    history.replaceState(null, '', '?' + new URLSearchParams({ lab: sel.value, vs: vs.value }));
-    show(sel.value, vs.value);
-  };
-  sel.addEventListener('change', go);
-  vs.addEventListener('change', go);
-  $('#pspeed').addEventListener('change', (e) => { S.plan.speed = Number(e.target.value); $('#speed-x').textContent = e.target.value; });
+  const id = index.some((r) => r.id === params.get('lab')) ? params.get('lab') : 'lab-12';
+  const vs = ['optic', 'tfd', 'cp4tp'].includes(params.get('vs')) ? params.get('vs') : 'optic';
   $('#skip').addEventListener('click', () => { S.plan.tp = S.plan.end; finishPlanning(true); });
-  $('#again').addEventListener('click', () => { hideResults(); S.plan.tp = 0; S.plan.running = true; S.plan.frozen = false; });
-  $('#speed').addEventListener('change', (e) => { S.replay.speed = Number(e.target.value); });
+  $('#again').addEventListener('click', () => {
+    hideResults(); S.plan.tp = 0; S.plan.r = 0; S.plan.running = true; S.plan.frozen = false;
+    window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' });
+  });
   $('#play').addEventListener('click', () => setPlaying(!S.replay.playing));
   $('#restart').addEventListener('click', () => { S.replay.t = 0; setPlaying(true); });
   $('#scrub').addEventListener('input', (e) => { S.replay.t = Number(e.target.value); });
   new ResizeObserver(() => { if (S.lab) { buildPlot(); drawPlot(S.plan.tp); if (S.replay.shown) drawCharts(); } }).observe($('#plot'));
-  await show(sel.value, vs.value);
+  await show(id, vs);
   requestAnimationFrame(frame);
 }
 
@@ -125,27 +117,12 @@ function drawColumns(tp) {
     const status = done ? endText(r) + (tp < other.end_s ? ` · waiting for ${other.label}` : '') : 'Planning…';
     const st = col.querySelector('.pstatus');
     if (st.textContent !== status) st.textContent = status;
-  }
-}
-
-function planningTable(lab) {
-  const tb = $('#ptime tbody');
-  tb.replaceChildren();
-  for (const key of ORDER) {
-    const r = lab.runs[key];
-    const tr = document.createElement('tr');
-    if (key === 'ours' || key === S.vs) tr.className = 'shown';
-    const first = r.plans[0], best = r.plans[r.plans.length - 1];
-    const cells = first
-      ? [r.label, secs(first[0]), hours1(first[1]) + ' h', secs(best[0]), hours1(best[1]) + ' h', `${secs(r.end_s)}, ${r.end}`]
-      : [r.label, 'none', '—', '—', '—', `${secs(r.end_s)}, ${r.end}`];
-    cells.forEach((t, k) => {
-      const td = document.createElement(k ? 'td' : 'th');
-      if (!k) td.scope = 'row';
-      td.textContent = t;
-      tr.appendChild(td);
-    });
-    tb.appendChild(tr);
+    const badge = col.querySelector('.badge');
+    const mine = r.plans.length ? r.plans[r.plans.length - 1][1] : Infinity;
+    const theirs = other.plans.length ? other.plans[other.plans.length - 1][1] : Infinity;
+    const win = tp >= S.plan.end && mine < theirs;
+    badge.hidden = !win;
+    if (win) badge.textContent = isFinite(theirs) ? `${hours1(theirs - mine)} h sooner` : 'only schedule';
   }
 }
 
@@ -213,12 +190,12 @@ async function show(id, vs) {
   S.vs = vs;
   S.plan.end = Math.max(...runsShown().map(([, r]) => r.end_s));
   for (const [slot, r] of runsShown()) document.querySelector(`.pcol[data-slot="${slot}"] .pname`).textContent = r.label;
-  planningTable(lab);
+  $('#plates-n').textContent = String(lab.plates);
   buildPlot();
   const p = Number(params.get('p'));
   if (params.has('t') || reduced) { S.plan.tp = S.plan.end; finishPlanning(false); return; }
   if (p > 0) { S.plan.tp = Math.min(p, S.plan.end); S.plan.frozen = true; params.delete('p'); }
-  else { S.plan.tp = 0; S.plan.frozen = false; }
+  else { S.plan.tp = 0; S.plan.r = 0; S.plan.frozen = false; }
   S.plan.running = true;
   drawColumns(S.plan.tp);
   drawPlot(S.plan.tp);
@@ -229,7 +206,7 @@ function frame(now) {
   S.last = now;
   const P = S.plan;
   if (S.lab && P.running) {
-    if (!P.frozen) P.tp = Math.min(P.end, P.tp + dt * P.speed);
+    if (!P.frozen) { P.r += dt; P.tp = Math.min(P.end, Math.max(P.tp, lapse(P.r))); }
     drawColumns(P.tp);
     drawPlot(P.tp);
     if (P.tp >= P.end) finishPlanning(true);

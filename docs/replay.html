@@ -3,7 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Results · Lab scheduling replay</title>
+  <title>Who finishes first? · Lab scheduling replay</title>
+  <link rel="preload" href="vendor/fonts/space-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="css/site.css">
   <script type="importmap">{ "imports": { "three": "./vendor/three.module.js" } }</script>
   <script src="vendor/d3.min.js"></script>
@@ -15,100 +16,73 @@
   </div></header>
 
   <main><div class="wrap">
-    <div class="controls" role="group" aria-label="What to show">
-      <label for="batch">Batch</label>
-      <select id="batch"></select>
-      <label for="vs">Compare with</label>
-      <select id="vs">
-        <option value="optic">OPTIC</option>
-        <option value="tfd">TFD</option>
-        <option value="cp4tp">CP4TP</option>
-      </select>
-      <label for="pspeed">Speed</label>
-      <select id="pspeed">
-        <option value="10" selected>10×</option>
-        <option value="30">30×</option>
-        <option value="60">60×</option>
-      </select>
-      <span class="grow"></span>
-      <button class="btn" id="skip" type="button">Skip</button>
-      <button class="btn" id="again" type="button">Replay planning</button>
-    </div>
+    <section class="hero">
+      <p class="eyebrow">Automated wet-lab scheduling</p>
+      <h1 class="display">Same lab. Same plates.<br>Who finishes first?</h1>
+      <p class="sub"><b id="plates-n">12</b> plates, 11 machines, 2 robot arms. Two planners race to schedule them.</p>
+    </section>
     <p class="card" id="error" hidden></p>
 
+    <div class="toolbar">
+      <span class="tl-label" id="tl-label">Planning · time-lapse</span>
+      <span class="grow"></span>
+      <button class="btn ghost" id="skip" type="button">Skip ▸</button>
+      <button class="btn ghost" id="again" type="button">↻ Replay</button>
+    </div>
+
     <section class="duo" aria-label="Planning">
-      <div class="pcol card" data-slot="ours">
-        <div class="phead"><span class="state" aria-hidden="true"></span><h2 class="pname">Our planner</h2><span class="pclock">0.0 s</span></div>
+      <div class="pcol card ours" data-slot="ours">
+        <div class="phead"><span class="state" aria-hidden="true"></span><span class="pname">Our planner</span><span class="badge" hidden></span></div>
+        <div class="pclock">0.0 s</div>
         <div class="pstatus" aria-live="polite">Planning…</div>
-        <div class="pbest"><span class="big">—</span> <span class="muted">best schedule so far</span></div>
+        <div class="pbest"><span class="big">—</span><span class="muted">best schedule</span></div>
       </div>
-      <div class="pcol card" data-slot="vs">
-        <div class="phead"><span class="state" aria-hidden="true"></span><h2 class="pname">OPTIC</h2><span class="pclock">0.0 s</span></div>
+      <div class="pcol card vs" data-slot="vs">
+        <div class="phead"><span class="state" aria-hidden="true"></span><span class="pname">OPTIC</span><span class="badge" hidden></span></div>
+        <div class="pclock">0.0 s</div>
         <div class="pstatus" aria-live="polite">Planning…</div>
-        <div class="pbest"><span class="big">—</span> <span class="muted">best schedule so far</span></div>
+        <div class="pbest"><span class="big">—</span><span class="muted">best schedule</span></div>
       </div>
     </section>
 
     <section class="card plot-card" aria-label="Best schedule found over planning time">
       <div class="plot" id="plot"></div>
-      <p class="muted small note">Recorded runs, replayed <span id="speed-x">10</span>× faster. Each had 300 s and 16 GiB.</p>
+      <p class="muted small note">Time-lapse of the recorded runs · 300 s and 16 GiB each</p>
     </section>
 
-    <details class="card" id="all">
-      <summary>All six planners</summary>
-      <div class="table-wrap">
-        <table class="data" id="ptime">
-          <thead><tr><th>Planner</th><th>First schedule</th><th>Lab time</th><th>Best schedule</th><th>Lab time</th><th>Stopped</th></tr></thead>
-          <tbody></tbody>
-        </table>
-      </div>
-    </details>
-
     <div id="results" hidden>
-      <section aria-labelledby="sim-h">
-        <h2 id="sim-h">The lab, following each schedule</h2>
-        <div class="controls" role="group" aria-label="Replay controls">
-          <button class="btn primary" id="play" type="button">Play</button>
-          <button class="btn" id="restart" type="button">Restart</button>
-          <select id="speed" aria-label="Replay speed">
-            <option value="0.25">15 lab-min / s</option>
-            <option value="0.5" selected>30 lab-min / s</option>
-            <option value="1">1 lab-h / s</option>
-            <option value="2">2 lab-h / s</option>
-          </select>
-          <div class="scrub"><span class="clock" id="clock" aria-live="off">0:00</span><input id="scrub" type="range" min="0" max="1" step="1" value="0" aria-label="Lab time"></div>
+      <div class="toolbar">
+        <span class="tl-label">The lab · <span class="clock" id="clock">0:00</span></span>
+        <div class="scrub"><input id="scrub" type="range" min="0" max="1" step="1" value="0" aria-label="Lab time"></div>
+        <button class="btn primary" id="play" type="button">Play</button>
+        <button class="btn ghost" id="restart" type="button">↺</button>
+      </div>
+      <section class="labs" aria-label="The lab, following each schedule">
+        <div class="lab" data-plan="ours">
+          <div class="hud"><span class="name">Our planner</span><span class="count">—</span></div>
+          <div class="view"></div>
+          <div class="banner" hidden></div>
+          <div class="progress"><div></div></div>
         </div>
-        <ul class="legend" aria-label="Colors">
-          <li><span class="sw pcr"></span>PCR</li>
-          <li><span class="sw elisa"></span>ELISA</li>
-          <li><span class="sw cell"></span>Cell</li>
-          <li><span class="sw prep"></span>Reagent</li>
-          <li><span class="sw temp"></span>Temperature change</li>
-        </ul>
-        <div class="labs">
-          <div class="lab" data-plan="ours">
-            <div class="hud"><span class="name">Our planner</span><span class="count">—</span></div>
-            <div class="view"></div>
-            <div class="banner" hidden></div>
-            <div class="progress"><div></div></div>
-          </div>
-          <div class="lab" data-plan="vs">
-            <div class="hud"><span class="name">OPTIC</span><span class="count">—</span></div>
-            <div class="view"></div>
-            <div class="banner" hidden></div>
-            <div class="progress"><div></div></div>
-          </div>
+        <div class="lab" data-plan="vs">
+          <div class="hud"><span class="name">OPTIC</span><span class="count">—</span></div>
+          <div class="view"></div>
+          <div class="banner" hidden></div>
+          <div class="progress"><div></div></div>
         </div>
       </section>
-
-      <section aria-labelledby="gantt-h">
-        <h2 id="gantt-h">The two schedules</h2>
-        <div class="stack">
-          <div class="card"><h3 id="g-ours-h">Our planner</h3><div class="gantt" id="gantt-ours"></div></div>
-          <div class="card"><h3 id="g-vs-h">OPTIC</h3><div class="gantt" id="gantt-vs"></div></div>
-        </div>
+      <ul class="legend" aria-label="Colors">
+        <li><span class="sw pcr"></span>PCR</li>
+        <li><span class="sw elisa"></span>ELISA</li>
+        <li><span class="sw cell"></span>Cell</li>
+        <li><span class="sw prep"></span>Reagent</li>
+        <li><span class="sw temp"></span>Temperature change</li>
+      </ul>
+      <section class="duo gantts" aria-label="The two schedules">
+        <div class="card"><h3 id="g-ours-h">Our planner</h3><div class="gantt" id="gantt-ours"></div></div>
+        <div class="card"><h3 id="g-vs-h">OPTIC</h3><div class="gantt" id="gantt-vs"></div></div>
       </section>
-      <p class="muted small" style="margin-top:14px">Layout for looks only; every arm move takes 3 min. <a href="schedules.html">How the schedules were checked</a>.</p>
+      <p class="muted small fine">Layout for looks only; every arm move takes 3 min. <a href="schedules.html">How the schedules were checked</a></p>
     </div>
   </div></main>
 
