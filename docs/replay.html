@@ -81,11 +81,15 @@
     </section>
 
     <section class="card verdict" id="verdict" hidden aria-live="polite">
-      <div class="v-main">
-        <div class="v-stat"><span class="v-k">Better schedule</span><span class="v-big">Lab done <b id="v-diff">—</b> sooner</span><span class="v-sub" id="v-sub"></span></div>
-        <div class="v-stat" id="v-fast"><span class="v-k">Found faster</span><span class="v-big">Beat <span class="v-name">OPTIC</span>’s best in <b id="v-t">—</b></span><span class="v-sub" id="v-tsub"></span></div>
+      <div class="v-stat" id="v-lab">
+        <div class="v-head"><svg class="v-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 3h11M6.5 21h11M8 3c0 5.5 8 5.5 8 9s-8 3.5-8 9M16 3c0 5.5-8 5.5-8 9s8 3.5 8 9"/></svg><b class="v-big" id="v-diff">—</b><span class="v-k">lab time</span></div>
+        <div class="v-bars"></div>
       </div>
-      <button class="btn primary v-next" id="watch" type="button">Watch it run ▸<span class="v-count" aria-hidden="true"></span></button>
+      <div class="v-stat" id="v-fast">
+        <div class="v-head"><svg class="v-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 13.5V9.5M9.5 2.5h5M12 2.5V6M18.3 6.7l1.6-1.6"/></svg><b class="v-big" id="v-t">—</b><span class="v-k">to beat <span class="v-name">OPTIC</span>’s best</span></div>
+        <div class="v-bars"></div>
+      </div>
+      <button class="btn v-next" id="watch" type="button">Watch ▸<span class="v-count" aria-hidden="true"></span></button>
     </section>
 
     <div id="results" hidden>

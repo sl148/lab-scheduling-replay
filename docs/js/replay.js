@@ -12,7 +12,7 @@ const $ = (s) => document.querySelector(s);
 const params = new URLSearchParams(location.search);
 const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const LIMIT = 300;
-const HOLD = 4600;   // ms the result stays up before the lab replay starts
+const HOLD = 8000;   // ms the result stays up before the lab replay starts
 const Q = 3.86, A = 1 / (Q - 1);
 const lapse = (r) => A * (Math.pow(Q, r) - 1);
 const unlapse = (tp) => Math.log(tp / A + 1) / Math.log(Q);   // real seconds of time-lapse to reach tp
@@ -290,7 +290,7 @@ function drawGap() {
   const ya = P.y(r.theirs / 60), yb = P.y(r.mine / 60);
   if (x1 > x0) g.append('path').attr('class', 'ghost').attr('d', `M${x0} ${yb} H${x1 + 6}`);
   g.append('path').attr('class', 'arr').attr('d', `M${x1} ${ya + 6} V${yb - 3} M${x1 - 6} ${yb - 10} L${x1} ${yb - 3} L${x1 + 6} ${yb - 10}`);
-  g.append('text').attr('x', x1 - 12).attr('y', (ya + yb) / 2).attr('dy', '0.35em').attr('text-anchor', 'end').text(`${span(r.diff)} sooner`);
+  g.append('text').attr('x', x1 - 12).attr('y', (ya + yb) / 2).attr('dy', '0.35em').attr('text-anchor', 'end').text(`−${span(r.diff)}`);
   if (!r.fast) return;
   // and when: a ring where ours first beat the baseline's best, an arrow back from when the baseline found it
   const f = g.append('g').attr('class', 'fast'), xa = P.x(r.fast.at), xb = P.x(r.fast.theirsAt), yr = P.y(r.fast.mk / 60), yh = ya - 16;
@@ -336,7 +336,7 @@ function drawColumns(tp) {
     const theirs = other.plans.length ? other.plans[other.plans.length - 1][1] : Infinity;
     const win = tp >= S.plan.end && mine < theirs;
     badge.hidden = !win;
-    if (win) badge.textContent = isFinite(theirs) ? `${span(theirs - mine)} sooner` : 'only schedule';
+    if (win) badge.textContent = isFinite(theirs) ? `−${span(theirs - mine)}` : 'only schedule';
     col.classList.toggle('win', win);
     col.classList.toggle('lose', tp >= S.plan.end && mine > theirs);
   }
@@ -368,20 +368,35 @@ function markResult(animate) {
   drawPlot(S.plan.tp);
   const r = result(), v = $('#verdict'), name = S.lab.runs[S.vs].label, diff = $('#v-diff');
   if (!(r.diff > 0) || !isFinite(r.mine)) { v.hidden = true; return; }
-  const pct = Math.round((100 * r.diff) / r.theirs);
-  $('#v-sub').textContent = `Our planner ${hours1(r.mine)} h · ${name} ${hours1(r.theirs)} h · ${pct}% shorter`;
+  v.setAttribute('aria-label', `Our planner's schedule finishes ${span(r.diff)} sooner: ${hours1(r.mine)} h against ${hours1(r.theirs)} h with ${name}.`
+    + (r.fast ? ` It beat ${name}'s best after ${secs(r.fast.at)}; ${name} found that schedule after ${secs(r.fast.theirsAt)}.` : ''));
+  bars($('#v-lab .v-bars'), name, r.mine, r.theirs, (m) => hours1(m) + ' h', animate);
   $('#v-fast').hidden = !r.fast;
   if (r.fast) {
-    $('#v-t').textContent = secs(r.fast.at);
     document.querySelector('#v-fast .v-name').textContent = name;
-    $('#v-tsub').textContent = `${name} needed ${secs(r.fast.theirsAt)} to find it`;
+    $('#v-t').textContent = secs(r.fast.at);
+    bars($('#v-fast .v-bars'), name, r.fast.at, r.fast.theirsAt, secs, animate, 1600);
   }
   v.hidden = false;
   v.classList.toggle('pop', animate);
-  if (!animate) { diff.textContent = span(r.diff); return; }
+  if (!animate) { diff.textContent = '−' + span(r.diff); return; }
   // count the difference up
   const unit = r.diff >= 60 ? 'h' : 'min', to = unit === 'h' ? r.diff / 60 : r.diff;
-  tween(900, { v: 0 }, { v: to }, ({ v: x }) => { diff.textContent = (unit === 'h' ? x.toFixed(1) : Math.round(x)) + ' ' + unit; });
+  tween(900, { v: 0 }, { v: to }, ({ v: x }) => { diff.textContent = '−' + (unit === 'h' ? x.toFixed(1) : Math.round(x)) + ' ' + unit; });
+}
+
+// Two bars on one linear scale: ours (violet) and the baseline's.
+function bars(el, name, mine, theirs, fmt, animate, delay = 300) {
+  const max = Math.max(mine, theirs);
+  el.replaceChildren();
+  for (const [who, val, cls] of [['Ours', mine, 'ours'], [name, theirs, '']]) {
+    const w = document.createElement('span'); w.className = 'who'; w.textContent = who;
+    const b = document.createElement('span'); b.className = 'bar ' + cls;
+    const i = document.createElement('i'), t = document.createElement('span');
+    i.style.width = `calc(${(100 * val) / max}% - 70px)`; t.textContent = fmt(val);
+    b.append(i, t); el.append(w, b);
+    if (animate && !reduced) { i.style.transform = 'scaleX(0)'; setTimeout(() => { i.style.transform = ''; }, delay); }
+  }
 }
 
 function clearResult() {

@@ -20,6 +20,7 @@
   --neutral: #8a8a8a;
   --neutral-light: #bdbdbd;
   --accent: #16161a;
+  --win: #7c3aed;
   --radius: 14px;
   --shadow: 0 1px 2px rgb(20 20 30 / 0.04), 0 8px 24px rgb(20 20 30 / 0.06);
   --font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
@@ -41,6 +42,7 @@
     --neutral: #8f8f96;
     --neutral-light: #5e5e64;
     --accent: #f0f0f2;
+    --win: #a78bfa;
     --shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 8px 24px rgb(0 0 0 / 0.25);
   }
 }
@@ -294,39 +296,44 @@ header.timeline-only .sb-time { font-size: 12px; }
 .chap-sec, footer.site { transition: opacity 0.7s; }
 body.intro-only .chap-sec, body.intro-only footer.site { opacity: 0; visibility: hidden; transition: none; }
 
-/* the result, between planning and the lab replay */
+/* the result, between planning and the lab replay: violet marks it, and only it */
 .pcol { transition: box-shadow 0.5s, opacity 0.5s, transform 0.5s; }
-.decided .pcol.win { box-shadow: 0 0 0 3px var(--accent), var(--shadow); transform: translateY(-3px); }
+.decided .pcol.win { box-shadow: 0 0 0 3px var(--win), var(--shadow); transform: translateY(-3px); }
+.decided .pcol.win::before { background: var(--win); }
+.decided .pcol.win .badge { background: var(--win); }
 .decided .pcol.lose { opacity: 0.55; }
 .plot .series { transition: opacity 0.5s; }
 .decided .plot .series.vs { opacity: 0.4; }
 .plot .gap { opacity: 0; transition: opacity 0.5s 0.2s; }
 .decided .plot .gap { opacity: 1; }
-.plot .gap .ghost { stroke: var(--text-primary); stroke-width: 1.5; stroke-dasharray: 3 4; fill: none; }
-.plot .gap .arr { stroke: var(--text-primary); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; fill: none; }
-.plot .gap text { font: 700 15px var(--display); fill: var(--text-primary); paint-order: stroke; stroke: var(--surface-1); stroke-width: 5px; }
-section.verdict { margin-top: 18px; display: flex; align-items: center; gap: 20px; flex-wrap: wrap; padding: 22px 26px;
-  background: var(--accent); color: var(--surface-1); border-color: var(--accent); }
+.plot .gap .ghost { stroke: var(--win); stroke-width: 1.5; stroke-dasharray: 3 4; fill: none; }
+.plot .gap .arr { stroke: var(--win); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; fill: none; }
+.plot .gap text { font: 700 17px var(--display); fill: var(--win); paint-order: stroke; stroke: var(--surface-1); stroke-width: 5px; }
+.plot .gap .ring { fill: none; stroke: var(--win); stroke-width: 2.5; }
+.plot .gap .fast { animation: fadein 0.5s 1.6s both; }
+@keyframes fadein { from { opacity: 0; } }
+section.verdict { margin-top: 18px; display: grid; grid-template-columns: 1fr 1fr auto; align-items: center; gap: 20px 40px; padding: 22px 26px;
+  border: 2px solid var(--win); }
+@media (max-width: 860px) { section.verdict { grid-template-columns: 1fr; } }
 .verdict[hidden] { display: none; }
 .verdict.pop { animation: pop 0.6s cubic-bezier(0.2, 0.9, 0.3, 1.2); }
 @keyframes pop { from { opacity: 0; transform: translateY(12px) scale(0.97); } }
-.v-main { flex: 1; display: grid; grid-template-columns: auto auto; justify-content: start; gap: 16px 36px; min-width: 240px; }
-.v-stat { display: flex; flex-direction: column; gap: 4px; }
-.v-stat + .v-stat { padding-left: 36px; border-left: 1px solid color-mix(in srgb, var(--surface-1) 25%, transparent); }
+.verdict.pop #v-fast { animation: pop 0.6s 1.6s cubic-bezier(0.2, 0.9, 0.3, 1.2) both; }
 .v-stat[hidden] { display: none; }
-.verdict.pop .v-stat + .v-stat { animation: pop 0.6s 1s cubic-bezier(0.2, 0.9, 0.3, 1.2) both; }
-.plot .gap .fast { animation: fadein 0.5s 1s both; }
-.plot .gap .ring { fill: none; stroke: var(--text-primary); stroke-width: 2; }
-@keyframes fadein { from { opacity: 0; } }
-@media (max-width: 980px) { .v-main { grid-template-columns: 1fr; }
-  .v-stat + .v-stat { padding: 16px 0 0; border-left: 0; border-top: 1px solid color-mix(in srgb, var(--surface-1) 25%, transparent); } }
-.v-k { font: 600 12px var(--display); letter-spacing: 0.14em; text-transform: uppercase; opacity: 0.7; }
-.v-big { font: 700 clamp(24px, 2.7vw, 36px) / 1.05 var(--display); letter-spacing: -0.02em; }
-.v-big b { font-variant-numeric: tabular-nums; }
-.v-sub { font-size: 16px; opacity: 0.8; }
-.verdict .btn.v-next { position: relative; overflow: hidden; background: var(--surface-1); color: var(--accent); border-color: var(--surface-1);
-  font: 700 15px var(--display); padding: 11px 20px; }
-.v-count { position: absolute; left: 0; bottom: 0; height: 3px; width: 0; background: var(--accent); }
-.verdict.counting .v-count { animation: count linear forwards; animation-duration: var(--hold, 3.6s); }
+.v-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.v-ic { width: 30px; height: 30px; fill: none; stroke: var(--win); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.v-big { font: 700 clamp(30px, 3.4vw, 44px) / 1 var(--display); letter-spacing: -0.02em; color: var(--win); font-variant-numeric: tabular-nums; }
+.v-k { font-size: 15px; color: var(--text-secondary); }
+.v-bars { display: grid; grid-template-columns: auto 1fr; gap: 6px 10px; align-items: center; margin-top: 12px; font: 600 13px var(--display); }
+.v-bars .who { color: var(--text-secondary); }
+.v-bars .bar { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.v-bars .bar i { display: block; height: 12px; border-radius: 0 4px 4px 0; background: var(--neutral-light); min-width: 3px; transform-origin: left;
+  transition: transform 0.9s cubic-bezier(0.65, 0, 0.35, 1); }
+.v-bars .bar.ours i { background: var(--win); }
+.v-bars .bar span { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.verdict .btn.v-next { position: relative; overflow: hidden; background: var(--win); color: #fff; border-color: var(--win); font: 700 15px var(--display); padding: 11px 22px; }
+@media (prefers-color-scheme: dark) { .verdict .btn.v-next { color: #16161a; } }
+.v-count { position: absolute; left: 0; bottom: 0; height: 3px; width: 0; background: currentColor; opacity: 0.7; }
+.verdict.counting .v-count { animation: count linear forwards; animation-duration: var(--hold, 8s); }
 @keyframes count { to { width: 100%; } }
-@media (prefers-reduced-motion: reduce) { .verdict.pop, .verdict.pop .v-stat, .plot .gap .fast, .verdict.counting .v-count { animation: none; } .pcol { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .verdict.pop, .verdict.pop #v-fast, .plot .gap .fast, .verdict.counting .v-count { animation: none; } .pcol, .v-bars .bar i { transition: none; } }
