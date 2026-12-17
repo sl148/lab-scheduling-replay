@@ -23,7 +23,7 @@
     </section>
 
     <section class="intro card" id="intro" aria-label="Where planning fits in lab automation">
-      <svg id="pipe" viewBox="0 0 1000 262" role="img" aria-label="Lab automation loop: protocol, planning, execution, analysis, and back to the protocol. Our focus is planning.">
+      <svg id="pipe" viewBox="0 0 1000 300" role="img" aria-label="Lab automation loop: protocol, planning, execution, analysis, and back to the protocol. Our focus is planning; its bottleneck is the huge number of choices.">
         <defs>
           <marker id="head" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
             <path d="M0,0 L10,5 L0,10 z" class="head"></path>
@@ -37,10 +37,10 @@
         <path class="arrow" data-k="0" d="M216 100 H259" marker-end="url(#head)"></path>
         <path class="arrow" data-k="1" d="M461 100 H504" marker-end="url(#head)"></path>
         <path class="arrow" data-k="2" d="M706 100 H749" marker-end="url(#head)"></path>
-        <path class="arrow loop" data-k="3" d="M850 154 C850 246, 115 246, 115 160" marker-end="url(#head)"></path>
-        <text class="loop-label" x="482" y="252">refine the protocol</text>
+        <path class="arrow loop" data-k="3" d="M850 154 C850 300, 115 300, 115 160" marker-end="url(#head)"></path>
+        <text class="loop-label" x="482" y="294">refine the protocol</text>
+        <g class="neck"><path d="M360 154 v12" class="neck-tick"></path><rect x="220" y="168" width="280" height="36" rx="18"></rect><text x="360" y="192"><tspan class="nb">Bottleneck:</tspan> too many choices</text></g>
       </svg>
-      <p class="intro-cap"><b>The bottleneck:</b> deciding which machine and robot arm does every step, and when. The choices multiply with every plate.</p>
     </section>
     <p class="card" id="error" hidden></p>
 

@@ -226,7 +226,10 @@ footer.site { border-top: 1px solid var(--border); padding: 18px 0 28px; color: 
 #pipe.focus .box:not([data-k="1"]), #pipe.focus .arrow, #pipe.focus .loop-label { opacity: 0.3; }
 #pipe.focus .box[data-k="1"] rect { fill: var(--accent); stroke: var(--accent); }
 #pipe.focus .box[data-k="1"] .t, #pipe.focus .box[data-k="1"] .s { fill: var(--surface-1); }
-.intro-cap { font-size: clamp(16px, 1.8vw, 19px); margin: 10px 0 0; max-width: 820px; opacity: 0; transform: translateY(6px); transition: opacity 0.5s, transform 0.5s; }
-.intro-cap b { font-family: var(--display); }
-.intro.focus .intro-cap { opacity: 1; transform: none; }
-@media (prefers-reduced-motion: reduce) { #pipe *, .intro-cap { transition: none !important; } }
+@media (prefers-reduced-motion: reduce) { #pipe * { transition: none !important; } }
+#pipe .neck { opacity: 0; transform: translateY(-6px); transition: opacity 0.5s 0.5s, transform 0.5s 0.5s; transform-box: fill-box; }
+#pipe.focus .neck { opacity: 1; transform: none; }
+#pipe .neck rect { fill: color-mix(in srgb, var(--elisa) 14%, var(--surface-1)); stroke: var(--elisa); stroke-width: 2; }
+#pipe .neck-tick { stroke: var(--elisa); stroke-width: 2; }
+#pipe .neck text { font: 600 16px var(--display); fill: var(--text-primary); text-anchor: middle; }
+#pipe .neck .nb { font-weight: 700; }
