@@ -12,6 +12,7 @@ const $ = (s) => document.querySelector(s);
 const params = new URLSearchParams(location.search);
 const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const LIMIT = 300;
+const HOLD = 4600;   // ms the result stays up before the lab replay starts
 const Q = 3.86, A = 1 / (Q - 1);
 const lapse = (r) => A * (Math.pow(Q, r) - 1);
 const unlapse = (tp) => Math.log(tp / A + 1) / Math.log(Q);   // real seconds of time-lapse to reach tp
@@ -21,7 +22,7 @@ const S = {
   plan: { tp: 0, r: 0, running: false, end: 0, frozen: false },
   replay: { t: 0, playing: false, speed: 1, max: 1, views: [], charts: [], shown: false },
   plot: null,
-  gen: 0, introT0: 0, introMs: 1, introQuick: true,
+  gen: 0, introT0: 0, introMs: 1, introQuick: true, decided: false, verdictT0: 0,
 };
 
 const secs = (s) => (s < 0.01 ? '<0.01 s' : s < 10 ? s.toFixed(s < 1 ? 2 : 1) + ' s' : Math.round(s) + ' s');
@@ -33,6 +34,7 @@ async function start() {
   const vs = ['optic', 'tfd', 'cp4tp'].includes(params.get('vs')) ? params.get('vs') : 'optic';
   $('#skip').addEventListener('click', () => jump('lab'));
   $('#again').addEventListener('click', () => jump('plan'));
+  $('#watch').addEventListener('click', () => jump('lab'));
   document.querySelectorAll('.seg').forEach((b) => b.addEventListener('click', () => jump(b.dataset.seg)));
   addEventListener('scroll', () => requestAnimationFrame(chapFromScroll), { passive: true });
   const io = new IntersectionObserver((es) => es.forEach((x) => x.isIntersecting && x.target.classList.add('in')), { threshold: 0.4 });
@@ -42,6 +44,7 @@ async function start() {
   $('#scrub').addEventListener('input', (e) => { S.replay.t = Number(e.target.value); });
   new ResizeObserver(() => { if (S.lab) { buildPlot(); drawPlot(S.plan.tp); if (S.replay.shown) drawCharts(); } }).observe($('#plot'));
   const quick = reduced || params.has('t') || params.has('p') || params.has('nointro');
+  if (quick) document.body.classList.remove('intro-only');
   await show(id, vs);
   requestAnimationFrame(frame);
   await playIntro(quick, false);
@@ -50,7 +53,7 @@ async function start() {
 // Plays the overview, then starts planning (unless something else was chosen meanwhile).
 async function playIntro(quick, reset = true) {
   const g = ++S.gen;
-  if (!quick) { S.landed = false; chapFromScroll(); }
+  if (!quick) { S.landed = false; chapFromScroll(); document.body.classList.add('intro-only'); }
   if (reset) {
     hideResults(); S.plan.running = false; S.plan.tp = 0; S.plan.r = 0; S.plan.frozen = false;
     if (S.lab) { drawColumns(0); drawPlot(0); }
@@ -67,6 +70,7 @@ async function playIntro(quick, reset = true) {
 // Jump to a part (from the chapter bar, Skip or Replay).
 function jump(seg) {
   if (seg === 'intro') { playIntro(reduced); return; }
+  document.body.classList.remove('intro-only');
   const go = (el) => el.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
   if (seg === 'ch2') { go($('#ch2')); return; }
   S.gen++; intro(true, S.gen); S.introDone = true; S.plan.frozen = false;
@@ -78,10 +82,11 @@ function jump(seg) {
 // The chapter bar: Overview | 1 Planning (race, lab replay) | 2 + Execution (coming next), sized by real seconds.
 function drawBar(now) {
   const R = S.replay;
-  const dur = { intro: S.introMs / 1000, plan: unlapse(S.plan.end || LIMIT), lab: 6 };
+  const dur = { intro: S.introMs / 1000, plan: unlapse(S.plan.end || LIMIT) + HOLD / 1000, lab: 6 };
+  const held = S.verdictT0 ? Math.min(HOLD, now - S.verdictT0) / 1000 : 0;
   const frac = {
     intro: S.introQuick ? 1 : Math.min(1, (now - S.introT0) / S.introMs),
-    plan: R.shown ? 1 : Math.min(1, unlapse(S.plan.tp) / dur.plan),
+    plan: R.shown ? 1 : Math.min(1, (unlapse(S.plan.tp) + held) / dur.plan),
     lab: R.shown ? R.t / R.max : 0,
     ch2: 0,
   };
@@ -195,6 +200,7 @@ function intro(quick, g) {
   steps.push([2600, () => setFocus(1, quick)]);
   steps.push([1300, () => {
     if (quick) return;
+    document.body.classList.remove('intro-only');
     morphToChip();
     $('#ch1').scrollIntoView({ behavior: 'smooth', block: 'start' });
   }]);
@@ -202,6 +208,7 @@ function intro(quick, g) {
   S.introMs = steps.reduce((s, [w]) => s + w, 0); S.introT0 = performance.now(); S.introQuick = quick;
   if (quick) {
     steps.forEach(([, f]) => f());
+    document.body.classList.remove('intro-only');
     S.landed = true; chapFromScroll();
     return Promise.resolve();
   }
@@ -240,7 +247,8 @@ function buildPlot() {
     const g = svg.append('g').attr('class', `series ${slot}`);
     return { slot, r, path: g.append('path'), dots: g.append('g'), label: g.append('text').attr('class', 'end-label').text(r.label) };
   });
-  S.plot = { svg, x, y, gx, series, width, m, xmax: null };
+  const gap = svg.append('g').attr('class', 'gap');
+  S.plot = { svg, x, y, gx, series, gap, width, m, xmax: null };
 }
 
 function xmaxFor(tp) {
@@ -268,6 +276,38 @@ function drawPlot(tp) {
       .select('title').text((p) => `${s.r.label}: ${hours1(p[1] * 60)} h, found after ${secs(p[0])}`);
     s.label.attr('hidden', null).attr('x', P.x(now) + 8).attr('y', P.y(line[line.length - 1][1])).attr('dy', '0.35em');
   }
+  drawGap();
+}
+
+// Once planning is over: a dashed line carries our final level across, and an arrow drops from the baseline's level
+// to ours, labelled with the difference in lab time.
+function drawGap() {
+  const P = S.plot, g = P.gap;
+  g.selectAll('*').remove();
+  const r = result();
+  if (!S.decided || !(r.diff > 0)) return;
+  const [so] = P.series, x0 = P.x(so.r.end_s) + 8 + so.label.node().getComputedTextLength() + 10, x1 = P.x(P.xmax) - 14;
+  const ya = P.y(r.theirs / 60), yb = P.y(r.mine / 60);
+  if (x1 > x0) g.append('path').attr('class', 'ghost').attr('d', `M${x0} ${yb} H${x1 + 6}`);
+  g.append('path').attr('class', 'arr').attr('d', `M${x1} ${ya + 6} V${yb - 3} M${x1 - 6} ${yb - 10} L${x1} ${yb - 3} L${x1 + 6} ${yb - 10}`);
+  g.append('text').attr('x', x1 - 12).attr('y', (ya + yb) / 2).attr('dy', '0.35em').attr('text-anchor', 'end').text(`${span(r.diff)} sooner`);
+  if (!r.fast) return;
+  // and when: a ring where ours first beat the baseline's best, an arrow back from when the baseline found it
+  const f = g.append('g').attr('class', 'fast'), xa = P.x(r.fast.at), xb = P.x(r.fast.theirsAt), yr = P.y(r.fast.mk / 60), yh = ya - 16;
+  f.append('circle').attr('class', 'ring').attr('cx', xa).attr('cy', yr).attr('r', 9);
+  f.append('path').attr('class', 'arr').attr('d', `M${xb} ${yh} H${xa + 4} M${xa + 11} ${yh - 6} L${xa + 4} ${yh} L${xa + 11} ${yh + 6}`);
+  f.append('text').attr('x', (xa + xb) / 2).attr('y', yh - 10).attr('text-anchor', 'middle').text(`${secs(r.fast.at)} vs ${secs(r.fast.theirsAt)}`);
+}
+
+const span = (min) => (min >= 60 ? hours1(min) + ' h' : Math.round(min) + ' min');
+function result() {
+  const last = (r) => (r.plans.length ? r.plans[r.plans.length - 1][1] : Infinity);
+  const mine = last(S.lab.runs.ours), theirs = last(S.lab.runs[S.vs]);
+  // planning time: when ours first had a schedule at least as short as the baseline's best, vs when that best came
+  const vs = S.lab.runs[S.vs].plans, first = S.lab.runs.ours.plans.find((p) => p[1] <= theirs);
+  const theirsAt = vs.length ? vs[vs.length - 1][0] : Infinity;
+  const fast = first && first[0] < theirsAt ? { at: first[0], mk: first[1], theirsAt } : null;
+  return { mine, theirs, diff: theirs - mine, fast };
 }
 
 function endText(r) {
@@ -296,15 +336,61 @@ function drawColumns(tp) {
     const theirs = other.plans.length ? other.plans[other.plans.length - 1][1] : Infinity;
     const win = tp >= S.plan.end && mine < theirs;
     badge.hidden = !win;
-    if (win) badge.textContent = isFinite(theirs) ? `${hours1(theirs - mine)} h sooner` : 'only schedule';
+    if (win) badge.textContent = isFinite(theirs) ? `${span(theirs - mine)} sooner` : 'only schedule';
+    col.classList.toggle('win', win);
+    col.classList.toggle('lose', tp >= S.plan.end && mine > theirs);
   }
 }
 
 function finishPlanning(scroll) {
   S.plan.running = false;
+  markResult(false);
+  showResults(scroll);
+}
+
+// Planning has just ended on its own: the result takes the stage for a moment, then the lab replay starts.
+function decide() {
+  S.plan.running = false;
+  markResult(!reduced);
+  if (reduced) { showResults(true); return; }
+  const g = S.gen, v = $('#verdict');
+  S.verdictT0 = performance.now();
+  v.style.setProperty('--hold', HOLD + 'ms');
+  v.classList.add('counting');
+  v.scrollIntoView({ behavior: 'smooth', block: 'end' });
+  setTimeout(() => { if (g !== S.gen) return; v.classList.remove('counting'); showResults(true); }, HOLD);
+}
+
+function markResult(animate) {
+  S.decided = true;
+  $('#ch1').classList.add('decided');
   drawColumns(S.plan.tp);
   drawPlot(S.plan.tp);
-  showResults(scroll);
+  const r = result(), v = $('#verdict'), name = S.lab.runs[S.vs].label, diff = $('#v-diff');
+  if (!(r.diff > 0) || !isFinite(r.mine)) { v.hidden = true; return; }
+  const pct = Math.round((100 * r.diff) / r.theirs);
+  $('#v-sub').textContent = `Our planner ${hours1(r.mine)} h · ${name} ${hours1(r.theirs)} h · ${pct}% shorter`;
+  $('#v-fast').hidden = !r.fast;
+  if (r.fast) {
+    $('#v-t').textContent = secs(r.fast.at);
+    document.querySelector('#v-fast .v-name').textContent = name;
+    $('#v-tsub').textContent = `${name} needed ${secs(r.fast.theirsAt)} to find it`;
+  }
+  v.hidden = false;
+  v.classList.toggle('pop', animate);
+  if (!animate) { diff.textContent = span(r.diff); return; }
+  // count the difference up
+  const unit = r.diff >= 60 ? 'h' : 'min', to = unit === 'h' ? r.diff / 60 : r.diff;
+  tween(900, { v: 0 }, { v: to }, ({ v: x }) => { diff.textContent = (unit === 'h' ? x.toFixed(1) : Math.round(x)) + ' ' + unit; });
+}
+
+function clearResult() {
+  S.decided = false; S.verdictT0 = 0;
+  $('#ch1').classList.remove('decided');
+  const v = $('#verdict');
+  v.hidden = true; v.classList.remove('counting', 'pop');
+  document.querySelectorAll('.pcol').forEach((c) => c.classList.remove('win', 'lose'));
+  if (S.plot) drawGap();
 }
 
 // ------------------------------------------------------------------ act 2: lab replay and Gantt charts
@@ -322,6 +408,7 @@ function hideResults() {
   document.querySelectorAll('.lab.finished').forEach((p) => p.classList.remove('finished'));
   S.replay.shown = false;
   $('#results').hidden = true;
+  clearResult();
 }
 
 function showResults(scroll) {
@@ -386,7 +473,7 @@ function frame(now) {
     if (!P.frozen) { P.r += dt; P.tp = Math.min(P.end, Math.max(P.tp, lapse(P.r))); }
     drawColumns(P.tp);
     drawPlot(P.tp);
-    if (P.tp >= P.end) finishPlanning(true);
+    if (P.tp >= P.end) decide();
   }
   const R = S.replay;
   if (R.shown) {
@@ -415,6 +502,7 @@ function frame(now) {
 
 start().catch((err) => {
   const box = $('#error');
+  document.body.classList.remove('intro-only');
   box.hidden = false;
   box.textContent = 'The results could not load: ' + err.message;
 });

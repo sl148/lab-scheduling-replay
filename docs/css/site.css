@@ -284,3 +284,49 @@ header.timeline-only .sb-time { font-size: 12px; }
 .chap.soon .track { background: repeating-linear-gradient(135deg, var(--grid) 0 4px, transparent 4px 8px); outline: 1px solid var(--grid); }
 .sb-time { font: 600 13px var(--display); font-variant-numeric: tabular-nums; color: var(--text-secondary); white-space: nowrap; }
 .chap-sec, #results, #planning { scroll-margin-top: 64px; }
+
+/* intro icons */
+.pipe .ic { fill: none; stroke: var(--text-primary); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; transition: stroke 0.45s; }
+.pipe .ic .bar { stroke-width: 2.6; }
+.pipe .box.lit .ic { stroke: var(--surface-1); }
+
+/* chapters stay hidden while the overview plays */
+.chap-sec, footer.site { transition: opacity 0.7s; }
+body.intro-only .chap-sec, body.intro-only footer.site { opacity: 0; visibility: hidden; transition: none; }
+
+/* the result, between planning and the lab replay */
+.pcol { transition: box-shadow 0.5s, opacity 0.5s, transform 0.5s; }
+.decided .pcol.win { box-shadow: 0 0 0 3px var(--accent), var(--shadow); transform: translateY(-3px); }
+.decided .pcol.lose { opacity: 0.55; }
+.plot .series { transition: opacity 0.5s; }
+.decided .plot .series.vs { opacity: 0.4; }
+.plot .gap { opacity: 0; transition: opacity 0.5s 0.2s; }
+.decided .plot .gap { opacity: 1; }
+.plot .gap .ghost { stroke: var(--text-primary); stroke-width: 1.5; stroke-dasharray: 3 4; fill: none; }
+.plot .gap .arr { stroke: var(--text-primary); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; fill: none; }
+.plot .gap text { font: 700 15px var(--display); fill: var(--text-primary); paint-order: stroke; stroke: var(--surface-1); stroke-width: 5px; }
+section.verdict { margin-top: 18px; display: flex; align-items: center; gap: 20px; flex-wrap: wrap; padding: 22px 26px;
+  background: var(--accent); color: var(--surface-1); border-color: var(--accent); }
+.verdict[hidden] { display: none; }
+.verdict.pop { animation: pop 0.6s cubic-bezier(0.2, 0.9, 0.3, 1.2); }
+@keyframes pop { from { opacity: 0; transform: translateY(12px) scale(0.97); } }
+.v-main { flex: 1; display: grid; grid-template-columns: auto auto; justify-content: start; gap: 16px 36px; min-width: 240px; }
+.v-stat { display: flex; flex-direction: column; gap: 4px; }
+.v-stat + .v-stat { padding-left: 36px; border-left: 1px solid color-mix(in srgb, var(--surface-1) 25%, transparent); }
+.v-stat[hidden] { display: none; }
+.verdict.pop .v-stat + .v-stat { animation: pop 0.6s 1s cubic-bezier(0.2, 0.9, 0.3, 1.2) both; }
+.plot .gap .fast { animation: fadein 0.5s 1s both; }
+.plot .gap .ring { fill: none; stroke: var(--text-primary); stroke-width: 2; }
+@keyframes fadein { from { opacity: 0; } }
+@media (max-width: 980px) { .v-main { grid-template-columns: 1fr; }
+  .v-stat + .v-stat { padding: 16px 0 0; border-left: 0; border-top: 1px solid color-mix(in srgb, var(--surface-1) 25%, transparent); } }
+.v-k { font: 600 12px var(--display); letter-spacing: 0.14em; text-transform: uppercase; opacity: 0.7; }
+.v-big { font: 700 clamp(24px, 2.7vw, 36px) / 1.05 var(--display); letter-spacing: -0.02em; }
+.v-big b { font-variant-numeric: tabular-nums; }
+.v-sub { font-size: 16px; opacity: 0.8; }
+.verdict .btn.v-next { position: relative; overflow: hidden; background: var(--surface-1); color: var(--accent); border-color: var(--surface-1);
+  font: 700 15px var(--display); padding: 11px 20px; }
+.v-count { position: absolute; left: 0; bottom: 0; height: 3px; width: 0; background: var(--accent); }
+.verdict.counting .v-count { animation: count linear forwards; animation-duration: var(--hold, 3.6s); }
+@keyframes count { to { width: 100%; } }
+@media (prefers-reduced-motion: reduce) { .verdict.pop, .verdict.pop .v-stat, .plot .gap .fast, .verdict.counting .v-count { animation: none; } .pcol { transition: none; } }

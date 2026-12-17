@@ -9,7 +9,7 @@
   <script type="importmap">{ "imports": { "three": "./vendor/three.module.js" } }</script>
   <script src="vendor/d3.min.js"></script>
 </head>
-<body>
+<body class="intro-only">
   <header class="site timeline-only">
   <div class="showbar"><div class="wrap">
     <div class="segs" role="group" aria-label="Master timeline: click a part to jump there">
@@ -28,24 +28,24 @@
     </section>
 
     <section class="intro card" id="intro" aria-label="Where planning fits in lab automation">
-      <svg id="pipe" class="pipe" viewBox="0 0 1000 300" role="img" aria-label="Lab automation loop: protocol, planning, execution, analysis, and back to the protocol. Focus 1 is planning, which must be fast, scalable and flexible. Focus 2, next, is planning during execution.">
+      <svg id="pipe" class="pipe" viewBox="0 0 1000 316" role="img" aria-label="Lab automation loop: protocol, planning, execution, analysis, and back to the protocol. Focus 1 is planning, which must be fast, scalable and flexible. Focus 2, next, is planning during execution.">
         <defs>
           <marker id="head" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="head"></path></marker>
           <marker id="head-lit" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="head-lit"></path></marker>
         </defs>
-        <rect class="hl" x="265" y="52" width="190" height="96" rx="20"></rect>
+        <rect class="hl" x="265" y="52" width="190" height="112" rx="20"></rect>
         <g class="focus-tag"><rect x="285" y="6" width="150" height="30" rx="15"></rect><text x="360" y="26">Focus 1 · now</text></g>
-        <g class="box" data-k="0"><rect x="20" y="52" width="190" height="96" rx="20"></rect><text class="t" x="115" y="94">Protocol</text><text class="s" x="115" y="120">what to do</text></g>
-        <g class="box" data-k="1"><rect x="265" y="52" width="190" height="96" rx="20"></rect><text class="t" x="360" y="94">Planning</text><text class="s" x="360" y="120">who does what, when</text></g>
-        <g class="box" data-k="2"><rect x="510" y="52" width="190" height="96" rx="20"></rect><text class="t" x="605" y="94">Execution</text><text class="s" x="605" y="120">robots and machines</text></g>
-        <g class="box" data-k="3"><rect x="755" y="52" width="190" height="96" rx="20"></rect><text class="t" x="850" y="94">Analysis</text><text class="s" x="850" y="120">read the results</text></g>
-        <path class="arrow" data-k="0" d="M216 100 H259" marker-end="url(#head)"></path>
-        <path class="arrow" data-k="1" d="M461 92 H504" marker-end="url(#head)"></path>
-        <path class="arrow" data-k="2" d="M706 100 H749" marker-end="url(#head)"></path>
-        <path class="arrow loop" data-k="3" d="M850 154 C850 300, 115 300, 115 160" marker-end="url(#head)"></path>
-        <path class="arrow back lit" d="M504 112 H461" marker-end="url(#head-lit)"></path>
-        <text class="loop-label" x="482" y="294">refine the protocol</text>
-        <g class="neck"><path d="M360 154 v12" class="neck-tick"></path><rect x="185" y="168" width="350" height="36" rx="18"></rect><text x="360" y="192"><tspan class="nb">Must be</tspan> <tspan class="rest">fast · scalable · flexible</tspan></text></g>
+        <g class="box" data-k="0"><rect x="20" y="52" width="190" height="112" rx="20"></rect><g class="ic" transform="translate(100 62) scale(1.25)"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 2.5h6v3H9z"/><path d="M8.5 10.5h7M8.5 14h7M8.5 17.5h4"/></g><text class="t" x="115" y="122">Protocol</text><text class="s" x="115" y="146">what to do</text></g>
+        <g class="box" data-k="1"><rect x="265" y="52" width="190" height="112" rx="20"></rect><g class="ic" transform="translate(345 62) scale(1.25)"><path d="M3.5 3.5v17h17"/><path class="bar" d="M7.5 8h6M11 12.5h7M8.5 17h5"/></g><text class="t" x="360" y="122">Planning</text><text class="s" x="360" y="146">who does what, when</text></g>
+        <g class="box" data-k="2"><rect x="510" y="52" width="190" height="112" rx="20"></rect><g class="ic" transform="translate(590 62) scale(1.25)"><path d="M3.5 20.5h12"/><path d="M6.5 20.5v-3h6v3"/><path d="M9.5 17.5 7 11l7.5-4.5"/><circle cx="7" cy="11" r="1.7"/><path d="m14.5 6.5 3.6-1.6M14.5 6.5l1.8 3.4"/></g><text class="t" x="605" y="122">Execution</text><text class="s" x="605" y="146">robots and machines</text></g>
+        <g class="box" data-k="3"><rect x="755" y="52" width="190" height="112" rx="20"></rect><g class="ic" transform="translate(835 62) scale(1.25)"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/><path d="m7.4 12 2-2.4 2 1.5 2-2.9"/></g><text class="t" x="850" y="122">Analysis</text><text class="s" x="850" y="146">read the results</text></g>
+        <path class="arrow" data-k="0" d="M216 108 H259" marker-end="url(#head)"></path>
+        <path class="arrow" data-k="1" d="M461 100 H504" marker-end="url(#head)"></path>
+        <path class="arrow" data-k="2" d="M706 108 H749" marker-end="url(#head)"></path>
+        <path class="arrow loop" data-k="3" d="M850 170 C850 316, 115 316, 115 176" marker-end="url(#head)"></path>
+        <path class="arrow back lit" d="M504 120 H461" marker-end="url(#head-lit)"></path>
+        <text class="loop-label" x="482" y="308">refine the protocol</text>
+        <g class="neck"><path d="M360 170 v12" class="neck-tick"></path><rect x="185" y="184" width="350" height="36" rx="18"></rect><text x="360" y="208"><tspan class="nb">Must be</tspan> <tspan class="rest">fast · scalable · flexible</tspan></text></g>
       </svg>
     </section>
     <p class="card" id="error" hidden></p>
@@ -78,6 +78,14 @@
     <section class="card plot-card" aria-label="Best schedule found over planning time">
       <div class="plot" id="plot"></div>
       <p class="muted small note">Time-lapse of the recorded runs · 300 s and 16 GiB each</p>
+    </section>
+
+    <section class="card verdict" id="verdict" hidden aria-live="polite">
+      <div class="v-main">
+        <div class="v-stat"><span class="v-k">Better schedule</span><span class="v-big">Lab done <b id="v-diff">—</b> sooner</span><span class="v-sub" id="v-sub"></span></div>
+        <div class="v-stat" id="v-fast"><span class="v-k">Found faster</span><span class="v-big">Beat <span class="v-name">OPTIC</span>’s best in <b id="v-t">—</b></span><span class="v-sub" id="v-tsub"></span></div>
+      </div>
+      <button class="btn primary v-next" id="watch" type="button">Watch it run ▸<span class="v-count" aria-hidden="true"></span></button>
     </section>
 
     <div id="results" hidden>
