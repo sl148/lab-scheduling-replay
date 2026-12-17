@@ -186,8 +186,6 @@ section.duo + section, .duo + .card, .card + .duo { margin-top: 18px; }
 .progress > div { height: 100%; width: 0; background: var(--neutral); }
 
 /* our planner is violet everywhere, the baseline gray: a 4 px top bar on each of its panels, as on the planning cards */
-.side > .lab, .side > .card { border-top: 4px solid var(--neutral-light); }
-.side > [data-plan="ours"], .side:first-child > .card { border-top-color: var(--ours); }
 [data-plan="ours"] .progress > div { background: var(--ours); }
 [data-plan="ours"] .banner { background: var(--ours); color: var(--on-ours); }
 [data-plan="vs"] .banner { background: var(--neutral); color: #fff; }
@@ -221,7 +219,12 @@ footer.site { border-top: 1px solid var(--border); padding: 18px 0 28px; color: 
 @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto; } }
 
 /* results: lab and schedule paired per planner */
-.pair .side { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
+.pair .side { display: flex; flex-direction: column; min-width: 0; background: var(--surface-1); border: 1px solid var(--border);
+  border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow); }
+.pair .side > .lab { border: 0; border-radius: 0; box-shadow: none; }
+.pair .side > .card { border: 0; border-radius: 0; box-shadow: none; border-top: 1px solid var(--border); }
+.pair .side { border-top: 4px solid var(--neutral-light); }
+.pair .side:first-child { border-top-color: var(--ours); }
 .pair .lab .view { aspect-ratio: 1.9 / 1; }
 .pair .lbl { font-size: 10px; padding: 1px 4px; }
 
