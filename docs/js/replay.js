@@ -34,8 +34,7 @@ async function start() {
   $('#skip').addEventListener('click', () => jump('lab'));
   $('#again').addEventListener('click', () => jump('plan'));
   document.querySelectorAll('.seg').forEach((b) => b.addEventListener('click', () => jump(b.dataset.seg)));
-  addEventListener('scroll', () => requestAnimationFrame(mapFromScroll), { passive: true });
-  addEventListener('resize', () => { delete $('#map').dataset.placed; mapFromScroll(); });
+  addEventListener('scroll', () => requestAnimationFrame(chapFromScroll), { passive: true });
   const io = new IntersectionObserver((es) => es.forEach((x) => x.isIntersecting && x.target.classList.add('in')), { threshold: 0.4 });
   document.querySelectorAll('.chapter').forEach((c) => io.observe(c));
   $('#play').addEventListener('click', () => setPlaying(!S.replay.playing));
@@ -51,6 +50,7 @@ async function start() {
 // Plays the overview, then starts planning (unless something else was chosen meanwhile).
 async function playIntro(quick, reset = true) {
   const g = ++S.gen;
+  if (!quick) { S.landed = false; chapFromScroll(); }
   if (reset) {
     hideResults(); S.plan.running = false; S.plan.tp = 0; S.plan.r = 0; S.plan.frozen = false;
     if (S.lab) { drawColumns(0); drawPlot(0); }
@@ -60,7 +60,6 @@ async function playIntro(quick, reset = true) {
   if (g !== S.gen) return;
   S.introDone = true;
   if (!S.plan.frozen && !S.replay.shown) {
-    if (!quick) $('#ch1').scrollIntoView({ behavior: 'smooth', block: 'start' });
     S.plan.tp = 0; S.plan.r = 0; S.plan.running = true;
   }
 }
@@ -87,9 +86,8 @@ function drawBar(now) {
     ch2: 0,
   };
   const total = dur.intro + dur.plan + dur.lab;
-  const cur = R.shown || frac.intro >= 1 ? 1 : 0;
   const grow = [dur.intro, dur.plan + dur.lab, total * 0.22];
-  document.querySelectorAll('.chap').forEach((c, i) => { c.style.flexGrow = String(grow[i]); c.classList.toggle('cur', i === cur); });
+  document.querySelectorAll('.chap').forEach((c, i) => { c.style.flexGrow = String(grow[i]); });
   let done = 0;
   for (const b of document.querySelectorAll('.seg')) {
     const k = b.dataset.seg;
@@ -148,51 +146,32 @@ function setFocus(n, instant) {
   S.focusGeo = { w: f.w, c: f.c, tw: f.tw };
 }
 
-// The header map: the loop in small, with a highlight that slides to the chapter on screen.
-function setMap(state) {
-  const map = $('#map');
-  if (map.dataset.state === String(state) && map.dataset.placed) return;
-  map.dataset.state = String(state); map.dataset.placed = '1';
-  const mbs = [...map.querySelectorAll('.mb')], ars = [...map.querySelectorAll('.ar')];
-  const [a, b] = state === 0 ? [0, 3] : state === 1 ? [1, 1] : [1, 2];
-  const left = mbs[a].offsetLeft, right = mbs[b].offsetLeft + mbs[b].offsetWidth;
-  const hl = map.querySelector('.hl');
-  hl.style.left = left + 'px'; hl.style.width = (right - left) + 'px';
-  mbs.forEach((m, i) => m.classList.toggle('lit', state > 0 && i >= a && i <= b));
-  ars.forEach((r, i) => r.classList.toggle('lit', state > 0 && i >= a && i < b));
-}
-function mapFromScroll() {
-  if (!$('#map').classList.contains('on')) return;
+// Master timeline: the chapter on screen gets the dark label (once the intro has handed Planning over to it).
+function chapFromScroll() {
   const y = innerHeight * 0.5, top = (id) => $(id).getBoundingClientRect().top;
   const atEnd = innerHeight + scrollY >= document.documentElement.scrollHeight - 4;
-  setMap(atEnd || top('#ch2') < y ? 2 : top('#ch1') < y ? 1 : 0);
+  const st = !S.landed ? 0 : atEnd || top('#ch2') < y ? 2 : top('#ch1') < y ? 1 : 0;
+  document.querySelectorAll('.chap').forEach((c, i) => c.classList.toggle('cur', i === st));
 }
 
-// The intro diagram shrinks and flies into the header map.
-function flyToMap() {
-  const svg = $('#pipe'), map = $('#map');
-  const src = svg.getBoundingClientRect(), dst = map.getBoundingClientRect();
-  const land = () => { map.classList.add('on'); delete map.dataset.placed; mapFromScroll(); };
-  if (reduced || !dst.width || !svg.animate) { land(); return; }
-  const ghost = svg.cloneNode(true);
-  ghost.removeAttribute('id'); ghost.setAttribute('aria-hidden', 'true');
-  ghost.classList.add('ghost');
-  // the ghost keeps #pipe's look through a wrapper with the same id-free styles
-  const wrap = document.createElement('div');
-  wrap.className = 'ghost-wrap';
-  Object.assign(wrap.style, { position: 'fixed', left: src.left + 'px', top: src.top + 'px', width: src.width + 'px', zIndex: 50,
-    pointerEvents: 'none', transformOrigin: '0 0' });
-  wrap.appendChild(ghost);
-  document.body.appendChild(wrap);
-  const k = dst.width / src.width;
-  const dx = dst.left - src.left, dy = dst.top + dst.height / 2 - (src.top + (src.height * k) / 2);
-  wrap.animate([{ transform: 'none', opacity: 1 }, { transform: `translate(${dx}px, ${dy}px) scale(${k})`, opacity: 0.15 }],
-    { duration: 800, easing: 'cubic-bezier(0.65, 0, 0.35, 1)' }).onfinish = () => wrap.remove();
-  setTimeout(land, 520);
+// The dark Planning box of the intro morphs into the Planning label of the master timeline.
+function morphToChip() {
+  const land = () => { S.landed = true; chapFromScroll(); };
+  const from = $('#pipe .hl').getBoundingClientRect(), chip = document.querySelector('.chap[data-ch="1"] .nm');
+  const to = chip.getBoundingClientRect();
+  if (reduced || !document.body.animate || !from.width) { land(); return; }
+  const k = from.width / 190, g = document.createElement('div');
+  g.className = 'morph'; g.textContent = 'Planning'; g.setAttribute('aria-hidden', 'true');
+  const box = (r, radius, fs) => ({ left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px', borderRadius: radius + 'px', fontSize: fs + 'px' });
+  Object.assign(g.style, box(from, 20 * k, 26 * k));
+  document.body.appendChild(g);
+  const css = getComputedStyle(chip);
+  g.animate([box(from, 20 * k, 26 * k), box(to, to.height / 2, parseFloat(css.fontSize))],
+    { duration: 950, easing: 'cubic-bezier(0.65, 0, 0.35, 1)', fill: 'forwards' }).onfinish = () => { land(); setTimeout(() => g.remove(), 60); };
 }
 
 // The automation loop, drawn step by step; then focus 1 (planning), focus 2 (planning + execution), back to focus 1,
-// and the diagram flies into the header map. Resolves when done (at once if quick).
+// and the Planning box morphs into the master timeline. Resolves when done (at once if quick).
 function intro(quick, g) {
   const svg = $('#pipe'), box = $('#intro');
   const boxes = [...svg.querySelectorAll('.box')], arrows = [...svg.querySelectorAll('.arrow:not(.back)')];
@@ -214,12 +193,16 @@ function intro(quick, g) {
   steps.push([800, () => { svg.classList.add('focus'); box.classList.add('focus'); setFocus(1, true); }]);
   steps.push([2600, () => setFocus(2, quick)]);
   steps.push([2600, () => setFocus(1, quick)]);
-  steps.push([1300, () => (quick ? null : flyToMap())]);
-  steps.push([900, () => {}]);
+  steps.push([1300, () => {
+    if (quick) return;
+    morphToChip();
+    $('#ch1').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }]);
+  steps.push([1000, () => {}]);
   S.introMs = steps.reduce((s, [w]) => s + w, 0); S.introT0 = performance.now(); S.introQuick = quick;
   if (quick) {
     steps.forEach(([, f]) => f());
-    const map = $('#map'); map.classList.add('on'); delete map.dataset.placed; mapFromScroll();
+    S.landed = true; chapFromScroll();
     return Promise.resolve();
   }
   return new Promise((done) => {

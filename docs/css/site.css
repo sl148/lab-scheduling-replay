@@ -254,29 +254,28 @@ footer.site { border-top: 1px solid var(--border); padding: 18px 0 28px; color: 
   border: 1.5px dashed var(--text-secondary); color: var(--text-secondary); }
 @media (prefers-reduced-motion: reduce) { .chapter { opacity: 1; transform: none; transition: none; } }
 
-/* sticky bar: the loop as a map, then the chapters as a video-style bar */
+/* master timeline: sticky at the very top of the results page */
 .showbar { border-top: 1px solid var(--border); }
-.showbar .wrap { display: flex; align-items: center; gap: 18px; padding-top: 8px; padding-bottom: 8px; }
-.map { position: relative; display: flex; align-items: center; gap: 1px; flex: none; padding: 3px; border: 1px solid var(--border); border-radius: 999px;
-  font: 600 12px var(--display); color: var(--text-secondary); opacity: 0; transform: scale(0.96); transition: opacity 0.4s, transform 0.4s; }
-.map.on { opacity: 1; transform: none; }
-.map .mb { position: relative; z-index: 1; padding: 4px 9px; white-space: nowrap; transition: color 0.4s; }
-.map .ar { position: relative; z-index: 1; font-size: 11px; padding: 0 1px; transition: color 0.4s; }
-.map .mb.lit, .map .ar.lit { color: var(--surface-1); }
-.map .hl { position: absolute; top: 3px; bottom: 3px; left: 3px; width: 0; border-radius: 999px; background: var(--accent);
-  transition: left 0.6s cubic-bezier(0.65, 0, 0.35, 1), width 0.6s cubic-bezier(0.65, 0, 0.35, 1), background 0.4s; }
-.map[data-state="0"] .hl { background: var(--grid); }
-.map .pe { display: inline-grid; }
-.map .pe > span { grid-area: 1 / 1; transition: opacity 0.3s; text-align: center; }
-.map .pe .a2, .map[data-state="2"] .pe .a1 { opacity: 0; }
-.map[data-state="2"] .pe .a2 { opacity: 1; }
-@media (max-width: 980px) { .map { display: none; } }
+.showbar .wrap { display: flex; align-items: center; gap: 18px; padding-top: 10px; padding-bottom: 8px; }
+header.timeline-only .showbar { border-top: 0; }
+header.timeline-only .showbar .wrap { padding-top: 6px; padding-bottom: 5px; gap: 14px; }
+header.timeline-only .segs { gap: 8px; }
+header.timeline-only .chap { gap: 3px; }
+header.timeline-only .seg { padding: 2px 0; }
+header.timeline-only .seg .track { height: 4px; border-radius: 2px; }
+header.timeline-only .chap .nm { font-size: 11px; padding: 1px 9px; }
+header.timeline-only .sb-time { font-size: 12px; }
 .segs { flex: 1; display: flex; gap: 10px; min-width: 0; }
 .chap { display: flex; flex-direction: column; gap: 5px; min-width: 0; flex: 1 1 0; }
 .chap .tracks { display: flex; gap: 3px; }
-.chap .nm { font: 600 11px var(--display); letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-secondary);
-  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: color 0.3s; }
-.chap.cur .nm { color: var(--text-primary); }
+.chap .nm { align-self: flex-start; max-width: 100%; font: 600 12px var(--display); color: var(--text-secondary); padding: 3px 11px;
+  border-radius: 999px; border: 1.5px solid transparent; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  transition: background 0.4s, color 0.4s, border-color 0.4s; }
+.chap.cur .nm { background: var(--accent); color: var(--surface-1); }
+.chap.soon .nm { border: 1.5px dashed var(--neutral-light); }
+.chap.soon.cur .nm { border-color: var(--accent); }
+.morph { position: fixed; z-index: 60; pointer-events: none; display: flex; align-items: center; justify-content: center; overflow: hidden;
+  background: var(--accent); color: var(--surface-1); font-family: var(--display); font-weight: 700; white-space: nowrap; }
 .seg { all: unset; cursor: pointer; flex: 1 1 0; min-width: 0; padding: 4px 0; }
 .seg .track { display: block; height: 6px; border-radius: 3px; background: var(--grid); overflow: hidden; transition: transform 0.15s; }
 .seg .fill { display: block; height: 100%; width: 0; background: var(--accent); }
@@ -284,4 +283,4 @@ footer.site { border-top: 1px solid var(--border); padding: 18px 0 28px; color: 
 .seg:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
 .chap.soon .track { background: repeating-linear-gradient(135deg, var(--grid) 0 4px, transparent 4px 8px); outline: 1px solid var(--grid); }
 .sb-time { font: 600 13px var(--display); font-variant-numeric: tabular-nums; color: var(--text-secondary); white-space: nowrap; }
-.chap-sec, #results, #planning { scroll-margin-top: 124px; }
+.chap-sec, #results, #planning { scroll-margin-top: 64px; }

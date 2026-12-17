@@ -10,16 +10,12 @@
   <script src="vendor/d3.min.js"></script>
 </head>
 <body>
-  <header class="site"><div class="wrap">
-    <a class="brand" href="index.html">Lab scheduling replay</a>
-    <nav><a href="index.html">The lab</a><a href="replay.html" aria-current="page">Results</a><a href="schedules.html">Method &amp; data</a></nav>
-  </div>
+  <header class="site timeline-only">
   <div class="showbar"><div class="wrap">
-    <div class="map" id="map" data-state="0" aria-hidden="true"><span class="hl"></span><span class="mb">Protocol</span><span class="ar">→</span><span class="mb">Planning</span><span class="ar pe"><span class="a1">→</span><span class="a2">⇄</span></span><span class="mb">Execution</span><span class="ar">→</span><span class="mb">Analysis</span><span class="ar">↺</span></div>
-    <div class="segs" role="group" aria-label="Chapters: click a part to jump there">
+    <div class="segs" role="group" aria-label="Master timeline: click a part to jump there">
       <div class="chap" data-ch="0"><div class="tracks"><button class="seg" type="button" data-seg="intro" title="Overview"><span class="track"><span class="fill"></span></span></button></div><span class="nm">Overview</span></div>
-      <div class="chap" data-ch="1"><div class="tracks"><button class="seg" type="button" data-seg="plan" title="Planning race"><span class="track"><span class="fill"></span></span></button><button class="seg" type="button" data-seg="lab" title="Lab replay"><span class="track"><span class="fill"></span></span></button></div><span class="nm">1 · Planning</span></div>
-      <div class="chap soon" data-ch="2"><div class="tracks"><button class="seg" type="button" data-seg="ch2" title="Coming next"><span class="track"><span class="fill"></span></span></button></div><span class="nm">2 · + Execution</span></div>
+      <div class="chap" data-ch="1"><div class="tracks"><button class="seg" type="button" data-seg="plan" title="Planning race"><span class="track"><span class="fill"></span></span></button><button class="seg" type="button" data-seg="lab" title="Lab replay"><span class="track"><span class="fill"></span></span></button></div><span class="nm">Planning</span></div>
+      <div class="chap soon" data-ch="2"><div class="tracks"><button class="seg" type="button" data-seg="ch2" title="Coming next"><span class="track"><span class="fill"></span></span></button></div><span class="nm">Planning + Execution</span></div>
     </div>
     <span class="sb-time" id="sb-time" aria-hidden="true">0:00 / 0:00</span>
   </div></div></header>
