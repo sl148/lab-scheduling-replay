@@ -1,0 +1,80 @@
+{
+ "ours": {
+  "plans": [
+   [
+    0.057,
+    1598
+   ],
+   [
+    0.289,
+    1593
+   ],
+   [
+    0.301,
+    1578
+   ],
+   [
+    0.312,
+    1465
+   ],
+   [
+    0.346,
+    1460
+   ],
+   [
+    7.083,
+    1454
+   ],
+   [
+    8.615,
+    1445
+   ]
+  ],
+  "end_s": 56.1,
+  "end": "stopped by itself (no better schedule found)"
+ },
+ "optic": {
+  "plans": [
+   [
+    3.99,
+    1464.028
+   ]
+  ],
+  "end_s": 300.0,
+  "end": "time limit"
+ },
+ "tfd": {
+  "plans": [
+   [
+    8.0,
+    2921.39
+   ],
+   [
+    10.0,
+    2921.37
+   ]
+  ],
+  "end_s": 300.0,
+  "end": "time limit"
+ },
+ "cp4tp": {
+  "plans": [
+   [
+    3.0,
+    5917.054
+   ]
+  ],
+  "end_s": 300.0,
+  "end": "time limit"
+ },
+ "aries": {
+  "plans": [],
+  "end_s": 6.3,
+  "end": "stopped: the task is too large for its solver connection (5.8 MB, limit 4 MB)"
+ },
+ "schedulestream": {
+  "plans": [],
+  "end_s": 300.0,
+  "end": "time limit"
+ }
+}

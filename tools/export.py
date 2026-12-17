@@ -3,7 +3,8 @@
     python3 tools/export.py            (from the repository root)
 
 For every recorded/lab-N/ it checks each plan with tools/check_plan.py (and stops if one fails), then writes
-docs/data/lab-N.json: the lab (machines, plates, recipes, reagent lots) and, per planner, the makespan and every
+docs/data/lab-N.json: the lab (machines, plates, recipes, reagent lots), each planner's run (recorded/lab-N/runs.json:
+when it found each schedule and why it stopped) and, per planner with a schedule, the makespan and every
 busy interval of every machine and robot arm (a 'carrier' in the PDDL model). A move records where the plate comes from (the machine of
 its previous step, or the plate store) and where it goes (the machine of its next step).
 """
@@ -16,7 +17,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 LABEL = {'lh': 'Liquid handler', 'cf': 'Centrifuge', 'se': 'Plate sealer', 'tc': 'Thermocycler', 'inc': 'Incubator',
          'wash': 'Plate washer', 'rd': 'Plate reader', 'c': 'Robot arm'}
-PLANNERS = {'ours': 'Our planner', 'cp4tp': 'CP4TP'}
+PLANNERS = {'ours': 'Our planner', 'optic': 'OPTIC', 'tfd': 'TFD', 'cp4tp': 'CP4TP'}
+NO_PLAN = {'aries': 'Aries', 'schedulestream': 'ScheduleStream'}
 TEMP = {'t37': 37, 't25': 25}
 
 
@@ -46,6 +48,8 @@ def export(lab):
             p = s['step']
     machines = [dict(id=f'{k}{i + 1}', kind=k, label=f'{LABEL[k]} {i + 1}') for k, n in spec['machines'].items() for i in range(n)]
     carriers = [dict(id=f'c{i + 1}', kind='c', label=f'Robot arm {i + 1}') for i in range(spec['carriers'])]
+    runs = json.loads((lab / 'runs.json').read_text())
+    assert set(runs) == set(PLANNERS) | set(NO_PLAN), sorted(runs)
     plans = {}
     for key, name in PLANNERS.items():
         path = lab / f'{key}.plan'
@@ -79,6 +83,8 @@ def export(lab):
             else:
                 raise SystemExit(f'{path}: unknown action {a}')
             out.append(iv)
+        if abs(runs[key]['plans'][-1][1] - res['makespan']) > 1e-3:
+            raise SystemExit(f'{path}: makespan {res["makespan"]} differs from runs.json {runs[key]["plans"][-1][1]}')
         plans[key] = dict(label=name, makespan=round(res['makespan'], 3), checked=True, intervals=out)
     data = dict(plates=len(spec['jobs']), steps=sum(len(j['steps']) for j in spec['jobs']), machines=machines,
                 carriers=carriers, start_temp=TEMP[spec['start_temp']], move_minutes=spec['handle'],
@@ -87,7 +93,8 @@ def export(lab):
                            steps=[dict(step=s['step'], name=s['name'], kind=s['kind'], minutes=s['dur'], lot=s.get('lot'),
                                        temp=TEMP.get(s['extra']), paired=s['extra'] == 'pair') for s in j['steps']])
                       for j in spec['jobs']],
-                lots=[dict(lot=l['lot'], name=l['name'], minutes=l['dur']) for l in spec['lots']], plans=plans)
+                lots=[dict(lot=l['lot'], name=l['name'], minutes=l['dur']) for l in spec['lots']], plans=plans,
+                runs={k: dict(label={**PLANNERS, **NO_PLAN}[k], **runs[k]) for k in [*PLANNERS, *NO_PLAN]})
     return data
 
 
@@ -99,7 +106,7 @@ def main():
         data = export(lab)
         (out / f'{lab.name}.json').write_text(json.dumps(data, separators=(',', ':')) + '\n')
         index.append(dict(id=lab.name, plates=data['plates'], steps=data['steps'],
-                          makespan={k: v['makespan'] for k, v in data['plans'].items()}))
+                          makespan={k: v['makespan'] for k, v in data['plans'].items()}, runs=data['runs']))
         print(lab.name, {k: v['makespan'] for k, v in data['plans'].items()})
     (out / 'index.json').write_text(json.dumps(index, indent=1) + '\n')
 

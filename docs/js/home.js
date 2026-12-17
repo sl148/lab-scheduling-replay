@@ -12,7 +12,7 @@ async function start() {
   const row = index.find((r) => r.id === 'lab-12') || index[0];
   $('#hl-plates').textContent = String(row.plates);
   $('#hl-ours').textContent = hours1(row.makespan.ours);
-  $('#hl-cp4tp').textContent = hours1(row.makespan.cp4tp);
+  $('#hl-optic').textContent = hours1(row.makespan.optic);
 
   const lab = await loadLab(row.id);
   const view = new LabView($('#floor .view'), lab, new Timeline(lab, 'ours'), { label: 'The lab floor with its machines, carriers and plates' });

@@ -5,7 +5,95 @@
   "steps": 40,
   "makespan": {
    "ours": 414.0,
+   "optic": 434.012,
+   "tfd": 761.13,
    "cp4tp": 1500.013
+  },
+  "runs": {
+   "ours": {
+    "label": "Our planner",
+    "plans": [
+     [
+      0.003,
+      429
+     ],
+     [
+      0.403,
+      424
+     ],
+     [
+      2.102,
+      417
+     ],
+     [
+      3.974,
+      414
+     ]
+    ],
+    "end_s": 24.3,
+    "end": "stopped by itself (no better schedule found)"
+   },
+   "optic": {
+    "label": "OPTIC",
+    "plans": [
+     [
+      0.15,
+      445.012
+     ],
+     [
+      8.89,
+      444.011
+     ],
+     [
+      17.95,
+      439.01
+     ],
+     [
+      52.16,
+      434.012
+     ]
+    ],
+    "end_s": 300.0,
+    "end": "memory limit"
+   },
+   "tfd": {
+    "label": "TFD",
+    "plans": [
+     [
+      1.0,
+      761.14
+     ],
+     [
+      173.0,
+      761.13
+     ]
+    ],
+    "end_s": 300.0,
+    "end": "time limit"
+   },
+   "cp4tp": {
+    "label": "CP4TP",
+    "plans": [
+     [
+      0.61,
+      1500.013
+     ]
+    ],
+    "end_s": 279.2,
+    "end": "memory limit"
+   },
+   "aries": {
+    "label": "Aries",
+    "plans": [],
+    "end_s": 300.0,
+    "end": "time limit"
+   },
+   "schedulestream": {
+    "label": "ScheduleStream",
+    "plans": [],
+    "end_s": 300.0,
+    "end": "time limit"
+   }
   }
  },
  {
@@ -14,7 +102,91 @@
   "steps": 80,
   "makespan": {
    "ours": 746.0,
+   "optic": 799.012,
+   "tfd": 1481.23,
    "cp4tp": 2961.027
+  },
+  "runs": {
+   "ours": {
+    "label": "Our planner",
+    "plans": [
+     [
+      0.016,
+      817
+     ],
+     [
+      0.184,
+      785
+     ],
+     [
+      10.747,
+      766
+     ],
+     [
+      13.432,
+      753
+     ],
+     [
+      14.864,
+      746
+     ]
+    ],
+    "end_s": 42.5,
+    "end": "stopped by itself (no better schedule found)"
+   },
+   "optic": {
+    "label": "OPTIC",
+    "plans": [
+     [
+      1.15,
+      801.022
+     ],
+     [
+      69.0,
+      799.012
+     ]
+    ],
+    "end_s": 300.0,
+    "end": "time limit"
+   },
+   "tfd": {
+    "label": "TFD",
+    "plans": [
+     [
+      1.0,
+      1481.25
+     ],
+     [
+      2.0,
+      1481.23
+     ]
+    ],
+    "end_s": 300.0,
+    "end": "time limit"
+   },
+   "cp4tp": {
+    "label": "CP4TP",
+    "plans": [
+     [
+      1.01,
+      2961.027
+     ]
+    ],
+    "end_s": 300.0,
+    "end": "time limit"
+   },
+   "aries": {
+    "label": "Aries",
+    "plans": [],
+    "end_s": 300.0,
+    "end": "time limit"
+   },
+   "schedulestream": {
+    "label": "ScheduleStream",
+    "plans": [],
+    "end_s": 300.0,
+    "end": "time limit"
+   }
   }
  },
  {
@@ -23,7 +195,95 @@
   "steps": 160,
   "makespan": {
    "ours": 1445.0,
+   "optic": 1464.028,
+   "tfd": 2921.37,
    "cp4tp": 5917.054
+  },
+  "runs": {
+   "ours": {
+    "label": "Our planner",
+    "plans": [
+     [
+      0.057,
+      1598
+     ],
+     [
+      0.289,
+      1593
+     ],
+     [
+      0.301,
+      1578
+     ],
+     [
+      0.312,
+      1465
+     ],
+     [
+      0.346,
+      1460
+     ],
+     [
+      7.083,
+      1454
+     ],
+     [
+      8.615,
+      1445
+     ]
+    ],
+    "end_s": 56.1,
+    "end": "stopped by itself (no better schedule found)"
+   },
+   "optic": {
+    "label": "OPTIC",
+    "plans": [
+     [
+      3.99,
+      1464.028
+     ]
+    ],
+    "end_s": 300.0,
+    "end": "time limit"
+   },
+   "tfd": {
+    "label": "TFD",
+    "plans": [
+     [
+      8.0,
+      2921.39
+     ],
+     [
+      10.0,
+      2921.37
+     ]
+    ],
+    "end_s": 300.0,
+    "end": "time limit"
+   },
+   "cp4tp": {
+    "label": "CP4TP",
+    "plans": [
+     [
+      3.0,
+      5917.054
+     ]
+    ],
+    "end_s": 300.0,
+    "end": "time limit"
+   },
+   "aries": {
+    "label": "Aries",
+    "plans": [],
+    "end_s": 6.3,
+    "end": "stopped: the task is too large for its solver connection (5.8 MB, limit 4 MB)"
+   },
+   "schedulestream": {
+    "label": "ScheduleStream",
+    "plans": [],
+    "end_s": 300.0,
+    "end": "time limit"
+   }
   }
  }
 ]

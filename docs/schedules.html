@@ -3,49 +3,26 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Schedules &amp; data · Lab scheduling replay</title>
+  <title>Method &amp; data · Lab scheduling replay</title>
   <link rel="stylesheet" href="css/site.css">
-  <script src="vendor/d3.min.js"></script>
 </head>
 <body>
   <header class="site"><div class="wrap">
     <a class="brand" href="index.html">Lab scheduling replay</a>
-    <nav><a href="index.html">The lab</a><a href="replay.html">Replay</a><a href="schedules.html" aria-current="page">Schedules &amp; data</a></nav>
+    <nav><a href="index.html">The lab</a><a href="replay.html">Results</a><a href="schedules.html" aria-current="page">Method &amp; data</a></nav>
   </div></header>
 
   <main><div class="wrap">
-    <h1>The schedules</h1>
-    <p class="lead">One row per machine or robot arm, one bar per job, on the same time axis for both planners.</p>
-    <div class="controls">
-      <label for="batch">Batch</label>
-      <select id="batch"></select>
-      <ul class="legend" aria-label="Colors">
-        <li><span class="sw pcr"></span>PCR plate</li>
-        <li><span class="sw elisa"></span>ELISA plate</li>
-        <li><span class="sw cell"></span>Cell plate</li>
-        <li><span class="sw prep"></span>Reagent preparation</li>
-        <li><span class="sw temp"></span>Incubator temperature change</li>
-      </ul>
-    </div>
+    <h1>How the schedules were made</h1>
+    <p class="lead">Six planners got the same lab description and the same limits. Here is how long each schedule takes in the lab, for every batch size.</p>
     <p class="card" id="error" hidden></p>
 
-    <div class="stack">
-      <section class="card" id="card-ours">
-        <h2>Our planner: done in <span id="mk-ours">—</span> hours</h2>
-        <div class="gantt" id="gantt-ours"></div>
-      </section>
-      <section class="card" id="card-cp4tp">
-        <h2>CP4TP: done in <span id="mk-cp4tp">—</span> hours</h2>
-        <div class="gantt" id="gantt-cp4tp"></div>
-      </section>
-    </div>
-
     <section>
-      <h2>All batch sizes</h2>
-      <p class="muted">Hours until every plate is finished (makespan). Each planner had 300 seconds and 16 GiB of memory per batch.</p>
+      <h2>Lab time until every plate is done (hours)</h2>
+      <p class="muted">Each planner had 300 seconds and 16 GiB of memory per batch. Aries and ScheduleStream found no schedule for any batch.</p>
       <div class="card table-wrap">
         <table class="data" id="sizes">
-          <thead><tr><th>Plates</th><th>Steps</th><th>Our planner (h)</th><th>CP4TP (h)</th><th>CP4TP ÷ ours</th></tr></thead>
+          <thead><tr><th>Plates</th><th>Steps</th><th>Our planner</th><th>OPTIC</th><th>TFD</th><th>CP4TP</th><th>OPTIC ÷ ours</th></tr></thead>
           <tbody></tbody>
         </table>
       </div>
@@ -53,19 +30,20 @@
 
     <section class="grid2">
       <div class="card">
-        <h2>How the schedules were made</h2>
+        <h2>The planners</h2>
         <ul class="rules">
-          <li>Both planners read the same lab description, written in PDDL (the standard planning language), and searched for a schedule that finishes every plate as early as possible.</li>
-          <li>Each planner ran once per batch with 300 seconds and 16 GiB of memory, on the same shared server.</li>
-          <li>Our planner found its first schedule in under 0.1 seconds and stopped by itself after 24–56 seconds, once it found no better one.</li>
-          <li>CP4TP (the TPSHE configuration, iterated with LAMA-2011) found one schedule per batch and did not improve on it before reaching its memory limit (6 plates) or the 300-second limit (12 and 24 plates).</li>
+          <li>All six read the same lab description, written in PDDL (the standard planning language), and searched for a schedule that finishes every plate as early as possible.</li>
+          <li>Each ran once per batch with 300 seconds and 16 GiB of memory, on the same shared server, with each planner's standard settings.</li>
+          <li><b>OPTIC</b> and <b>TFD</b> are temporal planners; <b>CP4TP</b> (TPSHE iterated with LAMA-2011) first finds an untimed plan and then schedules it; <b>Aries</b> and <b>ScheduleStream</b> are recent temporal planners.</li>
+          <li>OPTIC uses every machine and both robot arms. TFD and CP4TP mostly keep to the first machine of each kind: at 12 and 24 plates they leave the second robot arm, liquid handler and thermocycler idle. Their search measures progress in steps, not in time, so two identical arms look the same to it.</li>
+          <li>Aries stopped at once at 24 plates: the lab description was larger than its solver connection accepts (5.8 MB, limit 4 MB).</li>
           <li>The plans here are recordings: this site replays them and never runs a planner.</li>
         </ul>
       </div>
       <div class="card">
         <h2>How they were checked</h2>
         <ul class="rules">
-          <li>Every schedule passes a checker of the lab rules that is independent of both planners: no machine or robot arm does two jobs at once, each plate's steps follow its recipe in order, a robot arm brings each plate to each step, a reagent lot is made before its plates use it, spins hold two PCR plates, and an incubator holds the temperature its step needs.</li>
+          <li>Every schedule passes a checker of the lab rules that is independent of the planners: no machine or robot arm does two jobs at once, each plate's steps follow its recipe in order, a robot arm brings each plate to each step, a reagent lot is made before its plates use it, spins hold two PCR plates, and an incubator holds the temperature its step needs.</li>
           <li>The checker runs again on every change to this site's repository.</li>
           <li>The site's data files are built from the recorded plans by the same script, which refuses a plan that fails the check.</li>
         </ul>
@@ -75,7 +53,7 @@
     <section class="card">
       <h2>Data</h2>
       <ul class="rules">
-        <li>Recorded plans, lab descriptions (PDDL) and the lab specification for each batch: <a href="https://github.com/sl148/lab-scheduling-replay/tree/main/recorded">recorded/</a> in the repository.</li>
+        <li>Recorded plans, run times, lab descriptions (PDDL) and the lab specification for each batch: <a href="https://github.com/sl148/lab-scheduling-replay/tree/main/recorded">recorded/</a> in the repository.</li>
         <li>The generator of the lab description, the checker and the export script: <a href="https://github.com/sl148/lab-scheduling-replay/tree/main/tools">tools/</a>.</li>
         <li>The data this site draws, one file per batch: <a href="data/lab-6.json">lab-6.json</a>, <a href="data/lab-12.json">lab-12.json</a>, <a href="data/lab-24.json">lab-24.json</a>.</li>
       </ul>

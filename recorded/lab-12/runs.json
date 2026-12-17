@@ -1,0 +1,76 @@
+{
+ "ours": {
+  "plans": [
+   [
+    0.016,
+    817
+   ],
+   [
+    0.184,
+    785
+   ],
+   [
+    10.747,
+    766
+   ],
+   [
+    13.432,
+    753
+   ],
+   [
+    14.864,
+    746
+   ]
+  ],
+  "end_s": 42.5,
+  "end": "stopped by itself (no better schedule found)"
+ },
+ "optic": {
+  "plans": [
+   [
+    1.15,
+    801.022
+   ],
+   [
+    69.0,
+    799.012
+   ]
+  ],
+  "end_s": 300.0,
+  "end": "time limit"
+ },
+ "tfd": {
+  "plans": [
+   [
+    1.0,
+    1481.25
+   ],
+   [
+    2.0,
+    1481.23
+   ]
+  ],
+  "end_s": 300.0,
+  "end": "time limit"
+ },
+ "cp4tp": {
+  "plans": [
+   [
+    1.01,
+    2961.027
+   ]
+  ],
+  "end_s": 300.0,
+  "end": "time limit"
+ },
+ "aries": {
+  "plans": [],
+  "end_s": 300.0,
+  "end": "time limit"
+ },
+ "schedulestream": {
+  "plans": [],
+  "end_s": 300.0,
+  "end": "time limit"
+ }
+}

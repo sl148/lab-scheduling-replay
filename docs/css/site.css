@@ -124,3 +124,13 @@ ul.rules { margin: 6px 0 0; padding-left: 1.2em; }
 ul.rules li + li { margin-top: 6px; }
 footer.site { border-top: 1px solid var(--border); padding: 18px 0 28px; color: var(--text-secondary); font-size: 14px; }
 @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto; } }
+
+/* results page */
+table.data tbody th { color: var(--text-primary); font-weight: 400; }
+table.data tr.shown th, table.data tr.shown td { font-weight: 700; }
+#ptime td:last-child { text-align: left; color: var(--text-secondary); }
+#ptime tr.shown td:last-child { color: var(--text-primary); }
+.gantt .now { stroke: var(--accent); stroke-width: 2; }
+.gantt .now[hidden] { display: none; }
+.gantt .finish { stroke: var(--text-secondary); stroke-width: 1.5; stroke-dasharray: 4 3; }
+#ptime th:last-child { text-align: left; }
