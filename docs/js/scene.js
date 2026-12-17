@@ -18,6 +18,9 @@ const SIZE = {           // width, height, depth
   wash: [1.1, 0.65, 0.9], rd: [0.95, 0.55, 0.9],
 };
 const PLATE = [0.42, 0.07, 0.3];
+// short machine names for the 3D labels (the Gantt charts and tables keep the full names)
+const SHORT = { lh: 'Handler', cf: 'Centrifuge', se: 'Sealer', tc: 'Cycler', inc: 'Incubator', wash: 'Washer', rd: 'Reader', c: 'Arm' };
+const short = (m, all) => SHORT[m.kind] + (all.filter((x) => x.kind === m.kind).length > 1 ? ' ' + m.id.replace(/^[a-z]+/, '') : '');
 const RAIL_Z = 0.3;                  // the two rails, either side of the aisle's center line
 const RAIL_X = [-4.4, 4.2];          // where a carriage can go
 const REST = { ext: 0.4, y: 1.15 };  // boom drawn in and raised, for travel
@@ -116,7 +119,8 @@ export class LabView {
       if (m.kind === 'cf') { strip.rotation.x = Math.PI / 2; strip.position.set(0, h + 0.02, 0); }
       else strip.position.set(0, h + 0.02, -side * (d / 2 - 0.1));
       g.add(strip);
-      const label = makeLabel(m.label);
+      m.short = short(m, lab.machines);
+      const label = makeLabel(m.short);
       if (side > 0) label.position.set(0, 0.05, d / 2 + 0.45);   // the near row: label on the floor in front
       else label.position.set(0, h + (m.kind === 'lh' ? 0.75 : 0.35), 0);
       g.add(label);
@@ -124,7 +128,7 @@ export class LabView {
       this.machines.set(m.id, { def: m, group: g, light: lightMat, idle: lightMat.color.clone(), label, h, side, top: h + (m.kind === 'lh' ? 0.02 : 0.06), text: '' });
     }
     // plate store and finished shelf
-    for (const [id, name] of [['store', 'Plate store'], ['done', 'Finished plates']]) {
+    for (const [id, name] of [['store', 'Store'], ['done', 'Done']]) {
       const [x] = LAYOUT[id];
       const g = new THREE.Group();
       g.position.set(x, 0, 0);
@@ -172,7 +176,7 @@ export class LabView {
       }
       turret.add(grip);
       g.add(turret);
-      const label = makeLabel(c.label, true);
+      const label = makeLabel(short(c, lab.carriers), true);
       label.position.set(0, 1.75, 0);
       g.add(label);
       g.position.set(RAIL_X[0], 0, railZ);
@@ -276,7 +280,7 @@ export class LabView {
       if (color) { m.light.emissive.copy(color).multiplyScalar(0.9 * pulse); m.light.color.copy(color); }
       else { m.light.emissive.setRGB(0, 0, 0); m.light.color.copy(m.idle); }
       const text = line;
-      if (text !== m.text) { setLabel(m.label, m.def.label, text); m.text = text; }
+      if (text !== m.text) { setLabel(m.label, m.def.short, text); m.text = text; }
     }
     // arms: a move picks the plate up, draws the boom in, rides the rail while turning, and puts the plate down
     const carrierPos = new Map();
@@ -370,7 +374,7 @@ function mix(a, b, f) {
 function makeLabel(name, small) {
   const div = document.createElement('div');
   div.className = 'lbl';
-  if (small) div.style.fontSize = '11px';
+  if (small) div.style.fontSize = '10px';
   setLabel({ element: div }, name, '');
   return new CSS2DObject(div);
 }

@@ -57,20 +57,6 @@
         <button class="btn primary" id="play" type="button">Play</button>
         <button class="btn ghost" id="restart" type="button">↺</button>
       </div>
-      <section class="labs" aria-label="The lab, following each schedule">
-        <div class="lab" data-plan="ours">
-          <div class="hud"><span class="name">Our planner</span><span class="count">—</span></div>
-          <div class="view"></div>
-          <div class="banner" hidden></div>
-          <div class="progress"><div></div></div>
-        </div>
-        <div class="lab" data-plan="vs">
-          <div class="hud"><span class="name">OPTIC</span><span class="count">—</span></div>
-          <div class="view"></div>
-          <div class="banner" hidden></div>
-          <div class="progress"><div></div></div>
-        </div>
-      </section>
       <ul class="legend" aria-label="Colors">
         <li><span class="sw pcr"></span>PCR</li>
         <li><span class="sw elisa"></span>ELISA</li>
@@ -78,9 +64,25 @@
         <li><span class="sw prep"></span>Reagent</li>
         <li><span class="sw temp"></span>Temperature change</li>
       </ul>
-      <section class="duo gantts" aria-label="The two schedules">
-        <div class="card"><h3 id="g-ours-h">Our planner</h3><div class="gantt" id="gantt-ours"></div></div>
-        <div class="card"><h3 id="g-vs-h">OPTIC</h3><div class="gantt" id="gantt-vs"></div></div>
+      <section class="duo pair" aria-label="The lab and the schedule, for each planner">
+        <div class="side">
+          <div class="lab" data-plan="ours">
+            <div class="hud"><span class="name">Our planner</span><span class="count">—</span></div>
+            <div class="view"></div>
+            <div class="banner" hidden></div>
+            <div class="progress"><div></div></div>
+          </div>
+          <div class="card"><h3 id="g-ours-h">Schedule</h3><div class="gantt" id="gantt-ours"></div></div>
+        </div>
+        <div class="side">
+          <div class="lab" data-plan="vs">
+            <div class="hud"><span class="name">OPTIC</span><span class="count">—</span></div>
+            <div class="view"></div>
+            <div class="banner" hidden></div>
+            <div class="progress"><div></div></div>
+          </div>
+          <div class="card"><h3 id="g-vs-h">Schedule</h3><div class="gantt" id="gantt-vs"></div></div>
+        </div>
       </section>
       <p class="muted small fine">Layout for looks only; every arm move takes 3 min. <a href="schedules.html">How the schedules were checked</a></p>
     </div>

@@ -167,8 +167,8 @@ function showResults(scroll) {
   const [a, b] = S.replay.views.map((v) => v.view);
   a.controls.addEventListener('change', () => { if (!b.syncing) { a.syncing = true; b.syncFrom(a); a.syncing = false; } });
   b.controls.addEventListener('change', () => { if (!a.syncing) { b.syncing = true; a.syncFrom(b); b.syncing = false; } });
-  $('#g-ours-h').textContent = `Our planner: ${hours1(lab.plans.ours.makespan)} h`;
-  $('#g-vs-h').textContent = `${lab.plans[vs].label}: ${hours1(lab.plans[vs].makespan)} h`;
+  $('#g-ours-h').textContent = `Schedule · ${hours1(lab.plans.ours.makespan)} h`;
+  $('#g-vs-h').textContent = `Schedule · ${hours1(lab.plans[vs].makespan)} h`;
   drawCharts();
   const at = Number(params.get('t'));
   if (at > 0) { S.replay.t = Math.min(S.replay.max, at); params.delete('t'); setPlaying(false); } else { S.replay.t = 0; setPlaying(!reduced); }
