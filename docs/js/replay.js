@@ -1,64 +1,144 @@
-// Results page: planning time of every planner, then the same batch of plates in two copies of the lab (our planner
-// and the chosen baseline) on one clock, then both schedules as Gantt charts with the replay's time marked.
+// Results page, in two acts. 1) Planning: the two planners' recorded runs replayed on a sped-up clock, with the best
+// schedule found so far plotted against planning time. 2) When both have stopped: the same batch in two copies of the
+// lab on one clock, and both schedules as Gantt charts with the replay's time marked.
+// URL: ?lab=lab-12&vs=optic, plus p=SECONDS (freeze planning there) or t=MINUTES (skip to the results, paused at t).
 import { loadIndex, loadLab, Timeline, hm, hours1 } from './lab.js';
 import { LabView } from './scene.js';
 import { drawGantt } from './gantt.js';
 
+const d3 = window.d3;
 const $ = (s) => document.querySelector(s);
 const params = new URLSearchParams(location.search);
-const state = { t: 0, playing: false, speed: 0.5, views: [], charts: [], max: 1, last: null, lab: null, vs: 'optic' };
 const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const ORDER = ['ours', 'optic', 'tfd', 'cp4tp', 'aries', 'schedulestream'];
-const KINDS = [['c', 'robot arms'], ['lh', 'liquid handlers'], ['tc', 'thermocyclers'], ['inc', 'incubators']];
+const LIMIT = 300;
 
-const secs = (s) => (s < 0.01 ? 'under 0.01 s' : s < 1 ? s.toFixed(2) + ' s' : s < 10 ? s.toFixed(1) + ' s' : Math.round(s) + ' s');
+const S = {
+  lab: null, vs: 'optic', last: null,
+  plan: { tp: 0, speed: 10, running: false, end: 0, frozen: false },
+  replay: { t: 0, playing: false, speed: 0.5, max: 1, views: [], charts: [], shown: false },
+  plot: null,
+};
+
+const secs = (s) => (s < 0.01 ? '<0.01 s' : s < 10 ? s.toFixed(s < 1 ? 2 : 1) + ' s' : Math.round(s) + ' s');
+const clock = (s) => (s < 100 ? s.toFixed(1) : Math.round(s)) + ' s';
 
 async function start() {
   const index = await loadIndex();
   const sel = $('#batch');
-  for (const r of index) sel.appendChild(new Option(`${r.plates} plates (${r.steps} steps)`, r.id));
+  for (const r of index) sel.appendChild(new Option(`${r.plates} plates`, r.id));
   sel.value = params.get('lab') || 'lab-12';
   if (!sel.value) sel.value = index[0].id;
   const vs = $('#vs');
   vs.value = params.get('vs') || 'optic';
   if (!vs.value) vs.value = 'optic';
   const go = () => {
-    const q = new URLSearchParams({ lab: sel.value, vs: vs.value });
-    history.replaceState(null, '', '?' + q);
+    history.replaceState(null, '', '?' + new URLSearchParams({ lab: sel.value, vs: vs.value }));
     show(sel.value, vs.value);
   };
   sel.addEventListener('change', go);
   vs.addEventListener('change', go);
-  $('#speed').addEventListener('change', (e) => { state.speed = Number(e.target.value); });
-  $('#play').addEventListener('click', () => setPlaying(!state.playing));
-  $('#restart').addEventListener('click', () => { state.t = 0; setPlaying(true); });
-  $('#scrub').addEventListener('input', (e) => { state.t = Number(e.target.value); });
+  $('#pspeed').addEventListener('change', (e) => { S.plan.speed = Number(e.target.value); $('#speed-x').textContent = e.target.value; });
+  $('#skip').addEventListener('click', () => { S.plan.tp = S.plan.end; finishPlanning(true); });
+  $('#again').addEventListener('click', () => { hideResults(); S.plan.tp = 0; S.plan.running = true; S.plan.frozen = false; });
+  $('#speed').addEventListener('change', (e) => { S.replay.speed = Number(e.target.value); });
+  $('#play').addEventListener('click', () => setPlaying(!S.replay.playing));
+  $('#restart').addEventListener('click', () => { S.replay.t = 0; setPlaying(true); });
+  $('#scrub').addEventListener('input', (e) => { S.replay.t = Number(e.target.value); });
+  new ResizeObserver(() => { if (S.lab) { buildPlot(); drawPlot(S.plan.tp); if (S.replay.shown) drawCharts(); } }).observe($('#plot'));
   await show(sel.value, vs.value);
-  new ResizeObserver(() => state.lab && drawCharts()).observe($('#gantt-ours'));
   requestAnimationFrame(frame);
 }
 
-function used(lab, key) {
-  const agents = new Set(lab.plans[key].intervals.map((iv) => iv.agent));
-  const all = [...lab.machines, ...lab.carriers];
-  return KINDS.map(([k, name]) => {
-    const have = all.filter((m) => m.kind === k);
-    return `${have.filter((m) => agents.has(m.id)).length} of ${have.length} ${name}`;
-  }).join(', ');
+// ------------------------------------------------------------------ act 1: planning
+function runsShown() {
+  return [['ours', S.lab.runs.ours], ['vs', S.lab.runs[S.vs]]];
 }
 
-function planningTable(lab, vs) {
+function buildPlot() {
+  const el = $('#plot');
+  el.replaceChildren();
+  const width = Math.max(320, el.clientWidth), height = 260;
+  const m = { l: 52, r: 112, t: 12, b: 36 };
+  const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${width} ${height}`).attr('height', height)
+    .attr('role', 'img').attr('aria-label', 'Best schedule found so far, in lab hours, against planning time in seconds');
+  const vals = runsShown().flatMap(([, r]) => r.plans.map((p) => p[1] / 60));
+  const lo = Math.min(...vals), hi = Math.max(...vals), pad = Math.max(0.2, (hi - lo) * 0.12);
+  const y = d3.scaleLinear().domain([lo - pad, hi + pad]).nice().range([height - m.b, m.t]);
+  const x = d3.scaleLinear().range([m.l, width - m.r]);
+  const gx = svg.append('g').attr('class', 'axis').attr('transform', `translate(0,${height - m.b})`);
+  svg.append('g').attr('class', 'axis').attr('transform', `translate(${m.l},0)`)
+    .call(d3.axisLeft(y).ticks(5).tickFormat((v) => v + ' h').tickSize(-(width - m.l - m.r)));
+  svg.append('text').attr('class', 'axis-title').attr('x', width - m.r).attr('y', height - 4).attr('text-anchor', 'end').text('planning time');
+  const series = runsShown().map(([slot, r]) => {
+    const g = svg.append('g').attr('class', `series ${slot}`);
+    return { slot, r, path: g.append('path'), dots: g.append('g'), label: g.append('text').attr('class', 'end-label').text(r.label) };
+  });
+  S.plot = { svg, x, y, gx, series, width, m, xmax: null };
+}
+
+function xmaxFor(tp) {
+  if (tp >= S.plan.end) return Math.max(10, S.plan.end);
+  const steps = [10, 20, 30, 60, 120, 180, 240, 300];
+  return steps.find((s) => s >= tp * 1.1) || LIMIT;
+}
+
+function drawPlot(tp) {
+  const P = S.plot;
+  const xmax = xmaxFor(tp);
+  if (xmax !== P.xmax) {
+    P.xmax = xmax;
+    P.x.domain([0, xmax]);
+    P.gx.call(d3.axisBottom(P.x).ticks(Math.min(10, Math.floor((P.width - P.m.l - P.m.r) / 60))).tickFormat((v) => v + ' s'));
+  }
+  for (const s of P.series) {
+    const now = Math.min(tp, s.r.end_s);
+    const pts = s.r.plans.filter((p) => p[0] <= now).map((p) => [p[0], p[1] / 60]);
+    if (!pts.length) { s.path.attr('d', null); s.dots.selectAll('*').remove(); s.label.attr('hidden', ''); continue; }
+    const line = [...pts, [now, pts[pts.length - 1][1]]];
+    s.path.attr('d', d3.line().curve(d3.curveStepAfter).x((p) => P.x(p[0])).y((p) => P.y(p[1]))(line));
+    s.dots.selectAll('circle').data(pts).join((e) => e.append('circle').attr('r', 4).call((c) => c.append('title')))
+      .attr('cx', (p) => P.x(p[0])).attr('cy', (p) => P.y(p[1]))
+      .select('title').text((p) => `${s.r.label}: ${hours1(p[1] * 60)} h, found after ${secs(p[0])}`);
+    s.label.attr('hidden', null).attr('x', P.x(now) + 8).attr('y', P.y(line[line.length - 1][1])).attr('dy', '0.35em');
+  }
+}
+
+function endText(r) {
+  if (r.end.startsWith('stopped by itself')) return 'Finished planning';
+  if (r.end === 'memory limit') return 'Stopped: out of memory';
+  if (r.end === 'time limit') return 'Stopped at the time limit';
+  return 'Stopped';
+}
+
+function drawColumns(tp) {
+  const shown = runsShown();
+  for (const [slot, r] of shown) {
+    const col = document.querySelector(`.pcol[data-slot="${slot}"]`);
+    const now = Math.min(tp, r.end_s), done = tp >= r.end_s;
+    col.classList.toggle('done', done);
+    col.querySelector('.pclock').textContent = clock(now);
+    const found = r.plans.filter((p) => p[0] <= now);
+    col.querySelector('.big').textContent = found.length ? hours1(found[found.length - 1][1]) + ' h' : '—';
+    col.querySelector('.pbest .muted').textContent = done ? 'best schedule' : 'best schedule so far';
+    const other = shown.find(([s]) => s !== slot)[1];
+    const status = done ? endText(r) + (tp < other.end_s ? ` · waiting for ${other.label}` : '') : 'Planning…';
+    const st = col.querySelector('.pstatus');
+    if (st.textContent !== status) st.textContent = status;
+  }
+}
+
+function planningTable(lab) {
   const tb = $('#ptime tbody');
   tb.replaceChildren();
   for (const key of ORDER) {
     const r = lab.runs[key];
     const tr = document.createElement('tr');
-    if (key === 'ours' || key === vs) tr.className = 'shown';
+    if (key === 'ours' || key === S.vs) tr.className = 'shown';
     const first = r.plans[0], best = r.plans[r.plans.length - 1];
-    const stop = `after ${secs(r.end_s)}: ${r.end}`;
     const cells = first
-      ? [r.label, secs(first[0]), hours1(first[1]) + ' h', secs(best[0]), hours1(best[1]) + ' h', stop]
-      : [r.label, 'no schedule', '—', '—', '—', stop];
+      ? [r.label, secs(first[0]), hours1(first[1]) + ' h', secs(best[0]), hours1(best[1]) + ' h', `${secs(r.end_s)}, ${r.end}`]
+      : [r.label, 'none', '—', '—', '—', `${secs(r.end_s)}, ${r.end}`];
     cells.forEach((t, k) => {
       const td = document.createElement(k ? 'td' : 'th');
       if (!k) td.scope = 'row';
@@ -67,81 +147,112 @@ function planningTable(lab, vs) {
     });
     tb.appendChild(tr);
   }
-  $('#pt-note').textContent = `Machines used: our planner ${used(lab, 'ours')}; ${lab.plans[vs].label} ${used(lab, vs)}. ` +
-    'The two planners shown below are in bold.';
 }
 
+function finishPlanning(scroll) {
+  S.plan.running = false;
+  drawColumns(S.plan.tp);
+  drawPlot(S.plan.tp);
+  showResults(scroll);
+}
+
+// ------------------------------------------------------------------ act 2: lab replay and Gantt charts
 function drawCharts() {
-  const lab = state.lab;
-  const xmax = Math.max(lab.plans.ours.makespan, lab.plans[state.vs].makespan);
-  state.charts = [drawGantt($('#gantt-ours'), lab, 'ours', xmax), drawGantt($('#gantt-vs'), lab, state.vs, xmax)];
+  const lab = S.lab;
+  const xmax = Math.max(lab.plans.ours.makespan, lab.plans[S.vs].makespan);
+  S.replay.charts = [drawGantt($('#gantt-ours'), lab, 'ours', xmax), drawGantt($('#gantt-vs'), lab, S.vs, xmax)];
 }
 
-async function show(id, vs) {
+function hideResults() {
   setPlaying(false);
-  state.views.forEach((v) => v.view.dispose());
-  state.views = [];
-  const lab = await loadLab(id);
-  state.lab = lab;
-  state.vs = vs;
-  state.t = 0;
-  state.max = Math.max(lab.plans.ours.makespan, lab.plans[vs].makespan);
-  const scrub = $('#scrub');
-  scrub.max = String(Math.ceil(state.max));
+  S.replay.views.forEach((v) => v.view.dispose());
+  S.replay.views = [];
+  S.replay.charts = [];
+  S.replay.shown = false;
+  $('#results').hidden = true;
+}
+
+function showResults(scroll) {
+  if (S.replay.shown) return;
+  const lab = S.lab, vs = S.vs;
+  $('#results').hidden = false;
+  S.replay.shown = true;
+  S.replay.max = Math.max(lab.plans.ours.makespan, lab.plans[vs].makespan);
+  $('#scrub').max = String(Math.ceil(S.replay.max));
   for (const [slot, key] of [['ours', 'ours'], ['vs', vs]]) {
     const panel = document.querySelector(`[data-plan="${slot}"]`);
     const tl = new Timeline(lab, key);
     const view = new LabView(panel.querySelector('.view'), lab, tl,
       { label: `${lab.plans[key].label}: ${lab.plates} plates replayed on a 3D lab floor` });
     panel.querySelector('.name').textContent = lab.plans[key].label;
-    state.views.push({ key, view, tl, panel });
+    S.replay.views.push({ view, tl, panel });
   }
-  // move both cameras together
-  const [a, b] = state.views.map((v) => v.view);
+  const [a, b] = S.replay.views.map((v) => v.view);
   a.controls.addEventListener('change', () => { if (!b.syncing) { a.syncing = true; b.syncFrom(a); a.syncing = false; } });
   b.controls.addEventListener('change', () => { if (!a.syncing) { b.syncing = true; a.syncFrom(b); b.syncing = false; } });
-  const name = lab.plans[vs].label;
-  $('#finish-ours').textContent = hours1(lab.plans.ours.makespan);
-  $('#finish-vs').textContent = hours1(lab.plans[vs].makespan);
-  $('#vs-name').textContent = name;
-  $('#plates-n').textContent = String(lab.plates);
-  $('#g-ours-h').textContent = `Our planner: done in ${hours1(lab.plans.ours.makespan)} h`;
-  $('#g-vs-h').textContent = `${name}: done in ${hours1(lab.plans[vs].makespan)} h`;
-  planningTable(lab, vs);
+  $('#g-ours-h').textContent = `Our planner: ${hours1(lab.plans.ours.makespan)} h`;
+  $('#g-vs-h').textContent = `${lab.plans[vs].label}: ${hours1(lab.plans[vs].makespan)} h`;
   drawCharts();
   const at = Number(params.get('t'));
-  if (at > 0) { state.t = Math.min(state.max, at); params.delete('t'); setPlaying(false); } else setPlaying(!reduced);
+  if (at > 0) { S.replay.t = Math.min(S.replay.max, at); params.delete('t'); setPlaying(false); } else { S.replay.t = 0; setPlaying(!reduced); }
+  if (scroll && !reduced) $('#results').scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
 function setPlaying(on) {
-  if (on && state.t >= state.max) state.t = 0;
-  state.playing = on;
+  const R = S.replay;
+  if (on && R.t >= R.max) R.t = 0;
+  R.playing = on;
   $('#play').textContent = on ? 'Pause' : 'Play';
-  state.last = null;
+}
+
+// ------------------------------------------------------------------ setup and the frame loop
+async function show(id, vs) {
+  hideResults();
+  const lab = await loadLab(id);
+  S.lab = lab;
+  S.vs = vs;
+  S.plan.end = Math.max(...runsShown().map(([, r]) => r.end_s));
+  for (const [slot, r] of runsShown()) document.querySelector(`.pcol[data-slot="${slot}"] .pname`).textContent = r.label;
+  planningTable(lab);
+  buildPlot();
+  const p = Number(params.get('p'));
+  if (params.has('t') || reduced) { S.plan.tp = S.plan.end; finishPlanning(false); return; }
+  if (p > 0) { S.plan.tp = Math.min(p, S.plan.end); S.plan.frozen = true; params.delete('p'); }
+  else { S.plan.tp = 0; S.plan.frozen = false; }
+  S.plan.running = true;
+  drawColumns(S.plan.tp);
+  drawPlot(S.plan.tp);
 }
 
 function frame(now) {
-  if (state.playing) {
-    if (state.last !== null) state.t = Math.min(state.max, state.t + (now - state.last) / 1000 * state.speed * 60);
-    state.last = now;
-    if (state.t >= state.max) setPlaying(false);
+  const dt = S.last === null ? 0 : (now - S.last) / 1000;
+  S.last = now;
+  const P = S.plan;
+  if (S.lab && P.running) {
+    if (!P.frozen) P.tp = Math.min(P.end, P.tp + dt * P.speed);
+    drawColumns(P.tp);
+    drawPlot(P.tp);
+    if (P.tp >= P.end) finishPlanning(true);
   }
-  const t = state.t;
-  $('#clock').textContent = hm(t);
-  const scrub = $('#scrub');
-  if (document.activeElement !== scrub) scrub.value = String(t);
-  for (const { view, tl, panel } of state.views) {
-    view.update(Math.min(t, tl.makespan));
-    const n = tl.doneCount(t), total = state.lab.plates;
-    panel.querySelector('.count').textContent = `${n} of ${total} plates done`;
-    panel.querySelector('.progress > div').style.width = (100 * Math.min(1, t / tl.makespan)) + '%';
-    const banner = panel.querySelector('.banner');
-    if (t >= tl.makespan) {
-      banner.hidden = false;
-      banner.textContent = `All ${total} plates done at ${hours1(tl.makespan)} h`;
-    } else banner.hidden = true;
+  const R = S.replay;
+  if (R.shown) {
+    if (R.playing) {
+      R.t = Math.min(R.max, R.t + dt * R.speed * 60);
+      if (R.t >= R.max) setPlaying(false);
+    }
+    $('#clock').textContent = hm(R.t);
+    const scrub = $('#scrub');
+    if (document.activeElement !== scrub) scrub.value = String(R.t);
+    for (const { view, tl, panel } of R.views) {
+      view.update(Math.min(R.t, tl.makespan));
+      const n = tl.doneCount(R.t), total = S.lab.plates;
+      panel.querySelector('.count').textContent = `${n} of ${total} plates done`;
+      panel.querySelector('.progress > div').style.width = (100 * Math.min(1, R.t / tl.makespan)) + '%';
+      const banner = panel.querySelector('.banner');
+      if (R.t >= tl.makespan) { banner.hidden = false; banner.textContent = `All done at ${hours1(tl.makespan)} h`; } else banner.hidden = true;
+    }
+    for (const c of R.charts) c.cursor(R.t);
   }
-  for (const c of state.charts) c.cursor(t);
   requestAnimationFrame(frame);
 }
 

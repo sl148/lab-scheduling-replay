@@ -15,9 +15,6 @@
   </div></header>
 
   <main><div class="wrap">
-    <h1>Same lab, same plates: how long until every plate is done?</h1>
-    <p class="lead">With our planner's schedule the <b id="plates-n">12</b> plates are done after <b id="finish-ours">—</b> hours; with <span id="vs-name">OPTIC</span>'s, after <b id="finish-vs">—</b> hours.</p>
-
     <div class="controls" role="group" aria-label="What to show">
       <label for="batch">Batch</label>
       <select id="batch"></select>
@@ -27,70 +24,92 @@
         <option value="tfd">TFD</option>
         <option value="cp4tp">CP4TP</option>
       </select>
+      <label for="pspeed">Speed</label>
+      <select id="pspeed">
+        <option value="10" selected>10×</option>
+        <option value="30">30×</option>
+        <option value="60">60×</option>
+      </select>
+      <span class="grow"></span>
+      <button class="btn" id="skip" type="button">Skip</button>
+      <button class="btn" id="again" type="button">Replay planning</button>
     </div>
     <p class="card" id="error" hidden></p>
 
-    <section class="card" aria-labelledby="pt-h">
-      <h2 id="pt-h">Planning time</h2>
-      <p class="muted small" style="margin-top:0">Each planner had 300 seconds of computer time and 16 GiB of memory for this batch. Planning time is in computer seconds; the lab time a schedule needs is in hours.</p>
+    <section class="duo" aria-label="Planning">
+      <div class="pcol card" data-slot="ours">
+        <div class="phead"><span class="state" aria-hidden="true"></span><h2 class="pname">Our planner</h2><span class="pclock">0.0 s</span></div>
+        <div class="pstatus" aria-live="polite">Planning…</div>
+        <div class="pbest"><span class="big">—</span> <span class="muted">best schedule so far</span></div>
+      </div>
+      <div class="pcol card" data-slot="vs">
+        <div class="phead"><span class="state" aria-hidden="true"></span><h2 class="pname">OPTIC</h2><span class="pclock">0.0 s</span></div>
+        <div class="pstatus" aria-live="polite">Planning…</div>
+        <div class="pbest"><span class="big">—</span> <span class="muted">best schedule so far</span></div>
+      </div>
+    </section>
+
+    <section class="card plot-card" aria-label="Best schedule found over planning time">
+      <div class="plot" id="plot"></div>
+      <p class="muted small note">Recorded runs, replayed <span id="speed-x">10</span>× faster. Each had 300 s and 16 GiB.</p>
+    </section>
+
+    <details class="card" id="all">
+      <summary>All six planners</summary>
       <div class="table-wrap">
         <table class="data" id="ptime">
-          <thead><tr><th>Planner</th><th>First schedule found after</th><th>Its lab time</th><th>Best schedule found after</th><th>Its lab time</th><th>Planner stopped</th></tr></thead>
+          <thead><tr><th>Planner</th><th>First schedule</th><th>Lab time</th><th>Best schedule</th><th>Lab time</th><th>Stopped</th></tr></thead>
           <tbody></tbody>
         </table>
       </div>
-      <p class="muted small" id="pt-note" style="margin-bottom:0"></p>
-    </section>
+    </details>
 
-    <section aria-labelledby="sim-h">
-      <h2 id="sim-h">The lab, following each schedule</h2>
-      <div class="controls" role="group" aria-label="Replay controls">
-        <button class="btn primary" id="play" type="button">Play</button>
-        <button class="btn" id="restart" type="button">Restart</button>
-        <label for="speed">Speed</label>
-        <select id="speed">
-          <option value="0.25">15 lab-min per second</option>
-          <option value="0.5" selected>30 lab-min per second</option>
-          <option value="1">1 lab-hour per second</option>
-          <option value="2">2 lab-hours per second</option>
-          <option value="4">4 lab-hours per second</option>
-        </select>
-        <div class="scrub"><span class="clock" id="clock" aria-live="off">0:00</span><input id="scrub" type="range" min="0" max="1" step="1" value="0" aria-label="Lab time"></div>
-      </div>
-      <ul class="legend" aria-label="Colors">
-        <li><span class="sw pcr"></span>PCR plate</li>
-        <li><span class="sw elisa"></span>ELISA plate</li>
-        <li><span class="sw cell"></span>Cell plate</li>
-        <li><span class="sw prep"></span>Reagent preparation</li>
-        <li><span class="sw temp"></span>Incubator temperature change</li>
-      </ul>
-      <p class="muted small">A machine's top light takes the color of the plate it is working on, and its label says what it is doing. Drag to turn the view; both labs turn together.</p>
-      <div class="labs">
-        <div class="lab" data-plan="ours">
-          <div class="hud"><span class="name">Our planner</span><span class="count">—</span></div>
-          <div class="view"></div>
-          <div class="banner" hidden></div>
-          <div class="progress"><div></div></div>
+    <div id="results" hidden>
+      <section aria-labelledby="sim-h">
+        <h2 id="sim-h">The lab, following each schedule</h2>
+        <div class="controls" role="group" aria-label="Replay controls">
+          <button class="btn primary" id="play" type="button">Play</button>
+          <button class="btn" id="restart" type="button">Restart</button>
+          <select id="speed" aria-label="Replay speed">
+            <option value="0.25">15 lab-min / s</option>
+            <option value="0.5" selected>30 lab-min / s</option>
+            <option value="1">1 lab-h / s</option>
+            <option value="2">2 lab-h / s</option>
+          </select>
+          <div class="scrub"><span class="clock" id="clock" aria-live="off">0:00</span><input id="scrub" type="range" min="0" max="1" step="1" value="0" aria-label="Lab time"></div>
         </div>
-        <div class="lab" data-plan="vs">
-          <div class="hud"><span class="name">OPTIC</span><span class="count">—</span></div>
-          <div class="view"></div>
-          <div class="banner" hidden></div>
-          <div class="progress"><div></div></div>
+        <ul class="legend" aria-label="Colors">
+          <li><span class="sw pcr"></span>PCR</li>
+          <li><span class="sw elisa"></span>ELISA</li>
+          <li><span class="sw cell"></span>Cell</li>
+          <li><span class="sw prep"></span>Reagent</li>
+          <li><span class="sw temp"></span>Temperature change</li>
+        </ul>
+        <div class="labs">
+          <div class="lab" data-plan="ours">
+            <div class="hud"><span class="name">Our planner</span><span class="count">—</span></div>
+            <div class="view"></div>
+            <div class="banner" hidden></div>
+            <div class="progress"><div></div></div>
+          </div>
+          <div class="lab" data-plan="vs">
+            <div class="hud"><span class="name">OPTIC</span><span class="count">—</span></div>
+            <div class="view"></div>
+            <div class="banner" hidden></div>
+            <div class="progress"><div></div></div>
+          </div>
         </div>
-      </div>
-    </section>
+      </section>
 
-    <section aria-labelledby="gantt-h">
-      <h2 id="gantt-h">The two schedules</h2>
-      <p class="muted small" style="margin-top:0">One row per machine or robot arm, one bar per job, on the same time axis. The dark line is the replay's current time; the dashed line is when the last plate is done.</p>
-      <div class="stack">
-        <div class="card"><h3 id="g-ours-h">Our planner</h3><div class="gantt" id="gantt-ours"></div></div>
-        <div class="card"><h3 id="g-vs-h">OPTIC</h3><div class="gantt" id="gantt-vs"></div></div>
-      </div>
-    </section>
-
-    <p class="muted small" style="margin-top:18px">Every schedule here is a recording that passes the lab rules (<a href="schedules.html">how they are checked</a>). The floor layout is for looks only: in the lab model every arm move takes 3 minutes wherever the two machines stand, and an arm's empty ride to its next pick-up takes no time. Each arm has its own rail, since the model does not keep the arms out of each other's way.</p>
+      <section aria-labelledby="gantt-h">
+        <h2 id="gantt-h">The two schedules</h2>
+        <div class="stack">
+          <div class="card"><h3 id="g-ours-h">Our planner</h3><div class="gantt" id="gantt-ours"></div></div>
+          <div class="card"><h3 id="g-vs-h">OPTIC</h3><div class="gantt" id="gantt-vs"></div></div>
+        </div>
+      </section>
+      <p class="muted small" style="margin-top:14px">Layout for looks only; every arm move takes 3 min. <a href="schedules.html">How the schedules were checked</a>.</p>
+    </div>
   </div></main>
 
   <footer class="site"><div class="wrap">Illustrative lab: machine counts and step durations are not from a real lab. Built with three.js and d3.</div></footer>

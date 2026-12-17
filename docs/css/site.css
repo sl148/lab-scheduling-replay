@@ -134,3 +134,39 @@ table.data tr.shown th, table.data tr.shown td { font-weight: 700; }
 .gantt .now[hidden] { display: none; }
 .gantt .finish { stroke: var(--text-secondary); stroke-width: 1.5; stroke-dasharray: 4 3; }
 #ptime th:last-child { text-align: left; }
+
+/* planning act */
+.controls .grow { flex: 1; }
+.duo { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+@media (max-width: 700px) { .duo { grid-template-columns: 1fr; } }
+.pcol { padding: 16px 18px; }
+.phead { display: flex; align-items: center; gap: 10px; }
+.phead h2 { margin: 0; flex: 1; }
+.pclock { font-variant-numeric: tabular-nums; font-size: 22px; font-weight: 600; }
+.state { width: 20px; height: 20px; border-radius: 50%; border: 3px solid var(--grid); border-top-color: var(--accent);
+  animation: spin 0.9s linear infinite; flex: none; }
+.pcol.done .state { animation: none; border: none; background: var(--accent); position: relative; }
+.pcol.done .state::after { content: ""; position: absolute; left: 6px; top: 3px; width: 5px; height: 10px;
+  border: solid var(--surface-1); border-width: 0 2px 2px 0; transform: rotate(45deg); }
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .state { animation: none; } }
+.pstatus { color: var(--text-secondary); margin: 6px 0 4px; min-height: 1.5em; }
+.pcol.done .pstatus { color: var(--text-primary); font-weight: 600; }
+.pbest .big { font-size: 30px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.plot-card { margin-bottom: 16px; }
+.plot svg { display: block; width: 100%; }
+.plot .axis text, .plot .axis-title { fill: var(--text-secondary); font: 12px var(--font); }
+.plot .axis .tick line { stroke: var(--grid); }
+.plot .axis .domain { stroke: var(--axis); }
+.plot .series path { fill: none; stroke-width: 2.5; }
+.plot .series.ours path { stroke: var(--text-primary); }
+.plot .series.vs path { stroke: var(--neutral); stroke-dasharray: 6 4; }
+.plot .series circle { stroke: var(--surface-1); stroke-width: 2; }
+.plot .series.ours circle { fill: var(--text-primary); }
+.plot .series.vs circle { fill: var(--neutral); }
+.plot .end-label { fill: var(--text-primary); font: 600 13px var(--font); }
+.plot .end-label[hidden] { display: none; }
+.note { margin: 6px 0 0; }
+details.card summary { cursor: pointer; font-weight: 600; }
+details.card[open] summary { margin-bottom: 10px; }
+#results { margin-top: 28px; }
