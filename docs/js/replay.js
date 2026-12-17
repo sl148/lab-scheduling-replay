@@ -14,12 +14,14 @@ const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const LIMIT = 300;
 const Q = 3.86, A = 1 / (Q - 1);
 const lapse = (r) => A * (Math.pow(Q, r) - 1);
+const unlapse = (tp) => Math.log(tp / A + 1) / Math.log(Q);   // real seconds of time-lapse to reach tp
 
 const S = {
   lab: null, vs: 'optic', last: null,
   plan: { tp: 0, r: 0, running: false, end: 0, frozen: false },
   replay: { t: 0, playing: false, speed: 1, max: 1, views: [], charts: [], shown: false },
   plot: null,
+  gen: 0, introT0: 0, introMs: 1, introQuick: true,
 };
 
 const secs = (s) => (s < 0.01 ? '<0.01 s' : s < 10 ? s.toFixed(s < 1 ? 2 : 1) + ' s' : Math.round(s) + ' s');
@@ -29,11 +31,9 @@ async function start() {
   const index = await loadIndex();
   const id = index.some((r) => r.id === params.get('lab')) ? params.get('lab') : 'lab-12';
   const vs = ['optic', 'tfd', 'cp4tp'].includes(params.get('vs')) ? params.get('vs') : 'optic';
-  $('#skip').addEventListener('click', () => { S.plan.tp = S.plan.end; finishPlanning(true); });
-  $('#again').addEventListener('click', () => {
-    hideResults(); S.plan.tp = 0; S.plan.r = 0; S.plan.running = true; S.plan.frozen = false;
-    window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' });
-  });
+  $('#skip').addEventListener('click', () => jump('lab'));
+  $('#again').addEventListener('click', () => jump('plan'));
+  document.querySelectorAll('.seg').forEach((b) => b.addEventListener('click', () => jump(b.dataset.seg)));
   $('#play').addEventListener('click', () => setPlaying(!S.replay.playing));
   $('#restart').addEventListener('click', () => { S.replay.t = 0; setPlaying(true); });
   $('#scrub').addEventListener('input', (e) => { S.replay.t = Number(e.target.value); });
@@ -41,7 +41,19 @@ async function start() {
   const quick = reduced || params.has('t') || params.has('p') || params.has('nointro');
   await show(id, vs);
   requestAnimationFrame(frame);
-  await intro(quick);
+  await playIntro(quick, false);
+}
+
+// Plays the overview, then starts planning (unless something else was chosen meanwhile).
+async function playIntro(quick, reset = true) {
+  const g = ++S.gen;
+  if (reset) {
+    hideResults(); S.plan.running = false; S.plan.tp = 0; S.plan.r = 0; S.plan.frozen = false;
+    if (S.lab) { drawColumns(0); drawPlot(0); }
+  }
+  if (!quick) window.scrollTo({ top: 0, behavior: 'smooth' });
+  await intro(quick, g);
+  if (g !== S.gen) return;
   S.introDone = true;
   if (!S.plan.frozen && !S.replay.shown) {
     if (!quick) $('#planning').scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -49,11 +61,48 @@ async function start() {
   }
 }
 
+// Jump to a section (from the progress bar, Skip or Replay).
+function jump(seg) {
+  if (seg === 'intro') { playIntro(reduced); return; }
+  S.gen++; intro(true, S.gen); S.introDone = true; S.plan.frozen = false;
+  if (seg === 'plan') {
+    hideResults(); S.plan.tp = 0; S.plan.r = 0; S.plan.running = true;
+    $('#planning').scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
+  } else if (S.replay.shown) {
+    S.replay.t = 0; setPlaying(true);
+    $('#results').scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
+  } else { S.plan.tp = S.plan.end; finishPlanning(true); }
+}
+
+// The video-style bar: one segment per section, sized by its length in real seconds.
+function drawBar(now) {
+  const R = S.replay;
+  const dur = { intro: S.introMs / 1000, plan: unlapse(S.plan.end || LIMIT), lab: 6 };
+  const frac = {
+    intro: S.introQuick ? 1 : Math.min(1, (now - S.introT0) / S.introMs),
+    plan: R.shown ? 1 : Math.min(1, unlapse(S.plan.tp) / dur.plan),
+    lab: R.shown ? R.t / R.max : 0,
+  };
+  const cur = R.shown ? 'lab' : frac.intro < 1 ? 'intro' : 'plan';
+  let done = 0, total = 0;
+  for (const b of document.querySelectorAll('.seg')) {
+    const k = b.dataset.seg;
+    b.style.flexGrow = String(dur[k]);
+    b.querySelector('.fill').style.width = (100 * frac[k]) + '%';
+    b.classList.toggle('cur', k === cur);
+    done += dur[k] * frac[k]; total += dur[k];
+  }
+  const ms = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+  $('#sb-time').textContent = `${ms(done)} / ${ms(total)}`;
+}
+
 // The automation loop, drawn step by step: protocol -> schedule -> run -> analyze -> back to the protocol; then the
 // schedule is singled out with the bottleneck underneath. Resolves when done (at once if quick).
-function intro(quick) {
+function intro(quick, g) {
   const svg = $('#pipe'), box = $('#intro');
   const boxes = [...svg.querySelectorAll('.box')], arrows = [...svg.querySelectorAll('.arrow')];
+  boxes.forEach((b) => b.classList.remove('on'));
+  svg.classList.remove('looped', 'focus'); box.classList.remove('focus');
   for (const a of arrows) {
     const n = a.getTotalLength();
     a.style.strokeDasharray = `${n} ${n}`;
@@ -68,10 +117,15 @@ function intro(quick) {
   steps.push([500, () => svg.classList.add('looped')]);
   steps.push([900, () => { svg.classList.add('focus'); box.classList.add('focus'); }]);
   steps.push([3200, () => {}]);
+  S.introMs = steps.reduce((s, [w]) => s + w, 0); S.introT0 = performance.now(); S.introQuick = quick;
   if (quick) { steps.forEach(([, f]) => f()); return Promise.resolve(); }
   return new Promise((done) => {
     let k = 0;
-    const next = () => { if (k >= steps.length) { done(); return; } const [wait, f] = steps[k++]; setTimeout(() => { f(); next(); }, wait); };
+    const next = () => {
+      if (g !== S.gen || k >= steps.length) { done(); return; }
+      const [wait, f] = steps[k++];
+      setTimeout(() => { if (g === S.gen) f(); next(); }, wait);
+    };
     next();
   });
 }
@@ -238,6 +292,7 @@ async function show(id, vs) {
 }
 
 function frame(now) {
+  drawBar(now);
   const dt = S.last === null ? 0 : (now - S.last) / 1000;
   S.last = now;
   const P = S.plan;

@@ -233,3 +233,17 @@ footer.site { border-top: 1px solid var(--border); padding: 18px 0 28px; color: 
 #pipe .neck-tick { stroke: var(--elisa); stroke-width: 2; }
 #pipe .neck text { font: 600 16px var(--display); fill: var(--text-primary); text-anchor: middle; }
 #pipe .neck .nb { font-weight: 700; }
+
+/* video-style section bar under the header */
+.showbar { border-top: 1px solid var(--border); }
+.showbar .wrap { display: flex; align-items: center; gap: 16px; padding-top: 8px; padding-bottom: 8px; }
+.segs { flex: 1; display: flex; gap: 6px; min-width: 0; }
+.seg { all: unset; cursor: pointer; flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 5px; }
+.seg .track { display: block; height: 6px; border-radius: 3px; background: var(--grid); overflow: hidden; transition: height 0.15s; }
+.seg .fill { display: block; height: 100%; width: 0; background: var(--accent); }
+.seg .nm { font: 600 11px var(--display); letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-secondary);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.seg.cur .nm, .seg:hover .nm { color: var(--text-primary); }
+.seg:hover .track { height: 8px; }
+.seg:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 4px; }
+.sb-time { font: 600 13px var(--display); font-variant-numeric: tabular-nums; color: var(--text-secondary); white-space: nowrap; }
