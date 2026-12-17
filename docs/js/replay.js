@@ -38,8 +38,42 @@ async function start() {
   $('#restart').addEventListener('click', () => { S.replay.t = 0; setPlaying(true); });
   $('#scrub').addEventListener('input', (e) => { S.replay.t = Number(e.target.value); });
   new ResizeObserver(() => { if (S.lab) { buildPlot(); drawPlot(S.plan.tp); if (S.replay.shown) drawCharts(); } }).observe($('#plot'));
+  const quick = reduced || params.has('t') || params.has('p') || params.has('nointro');
   await show(id, vs);
   requestAnimationFrame(frame);
+  await intro(quick);
+  S.introDone = true;
+  if (!S.plan.frozen && !S.replay.shown) {
+    if (!quick) $('#planning').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    S.plan.tp = 0; S.plan.r = 0; S.plan.running = true;
+  }
+}
+
+// The automation loop, drawn step by step: protocol -> schedule -> run -> analyze -> back to the protocol; then the
+// schedule is singled out with the bottleneck underneath. Resolves when done (at once if quick).
+function intro(quick) {
+  const svg = $('#pipe'), box = $('#intro');
+  const boxes = [...svg.querySelectorAll('.box')], arrows = [...svg.querySelectorAll('.arrow')];
+  for (const a of arrows) {
+    const n = a.getTotalLength();
+    a.style.strokeDasharray = `${n} ${n}`;
+    a.style.strokeDashoffset = quick ? '0' : String(n);
+    a.style.markerEnd = quick ? '' : 'none';
+  }
+  const steps = [];
+  boxes.forEach((b, k) => {
+    steps.push([k ? 450 : 200, () => b.classList.add('on')]);
+    steps.push([450, () => { arrows[k].style.strokeDashoffset = '0'; setTimeout(() => { arrows[k].style.markerEnd = ''; }, 380); }]);
+  });
+  steps.push([500, () => svg.classList.add('looped')]);
+  steps.push([900, () => { svg.classList.add('focus'); box.classList.add('focus'); }]);
+  steps.push([3200, () => {}]);
+  if (quick) { steps.forEach(([, f]) => f()); return Promise.resolve(); }
+  return new Promise((done) => {
+    let k = 0;
+    const next = () => { if (k >= steps.length) { done(); return; } const [wait, f] = steps[k++]; setTimeout(() => { f(); next(); }, wait); };
+    next();
+  });
 }
 
 // ------------------------------------------------------------------ act 1: planning
@@ -198,7 +232,7 @@ async function show(id, vs) {
   if (params.has('t') || reduced) { S.plan.tp = S.plan.end; finishPlanning(false); return; }
   if (p > 0) { S.plan.tp = Math.min(p, S.plan.end); S.plan.frozen = true; params.delete('p'); }
   else { S.plan.tp = 0; S.plan.r = 0; S.plan.frozen = false; }
-  S.plan.running = true;
+  S.plan.running = !!S.introDone;
   drawColumns(S.plan.tp);
   drawPlot(S.plan.tp);
 }
