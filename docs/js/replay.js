@@ -34,6 +34,10 @@ async function start() {
   $('#skip').addEventListener('click', () => jump('lab'));
   $('#again').addEventListener('click', () => jump('plan'));
   document.querySelectorAll('.seg').forEach((b) => b.addEventListener('click', () => jump(b.dataset.seg)));
+  addEventListener('scroll', () => requestAnimationFrame(mapFromScroll), { passive: true });
+  addEventListener('resize', () => { delete $('#map').dataset.placed; mapFromScroll(); });
+  const io = new IntersectionObserver((es) => es.forEach((x) => x.isIntersecting && x.target.classList.add('in')), { threshold: 0.4 });
+  document.querySelectorAll('.chapter').forEach((c) => io.observe(c));
   $('#play').addEventListener('click', () => setPlaying(!S.replay.playing));
   $('#restart').addEventListener('click', () => { S.replay.t = 0; setPlaying(true); });
   $('#scrub').addEventListener('input', (e) => { S.replay.t = Number(e.target.value); });
@@ -56,25 +60,23 @@ async function playIntro(quick, reset = true) {
   if (g !== S.gen) return;
   S.introDone = true;
   if (!S.plan.frozen && !S.replay.shown) {
-    if (!quick) $('#planning').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    if (!quick) $('#ch1').scrollIntoView({ behavior: 'smooth', block: 'start' });
     S.plan.tp = 0; S.plan.r = 0; S.plan.running = true;
   }
 }
 
-// Jump to a section (from the progress bar, Skip or Replay).
+// Jump to a part (from the chapter bar, Skip or Replay).
 function jump(seg) {
   if (seg === 'intro') { playIntro(reduced); return; }
+  const go = (el) => el.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
+  if (seg === 'ch2') { go($('#ch2')); return; }
   S.gen++; intro(true, S.gen); S.introDone = true; S.plan.frozen = false;
-  if (seg === 'plan') {
-    hideResults(); S.plan.tp = 0; S.plan.r = 0; S.plan.running = true;
-    $('#planning').scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
-  } else if (S.replay.shown) {
-    S.replay.t = 0; setPlaying(true);
-    $('#results').scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
-  } else { S.plan.tp = S.plan.end; finishPlanning(true); }
+  if (seg === 'plan') { hideResults(); S.plan.tp = 0; S.plan.r = 0; S.plan.running = true; go($('#ch1')); }
+  else if (S.replay.shown) { S.replay.t = 0; setPlaying(true); go($('#results')); }
+  else { S.plan.tp = S.plan.end; finishPlanning(true); }
 }
 
-// The video-style bar: one segment per section, sized by its length in real seconds.
+// The chapter bar: Overview | 1 Planning (race, lab replay) | 2 + Execution (coming next), sized by real seconds.
 function drawBar(now) {
   const R = S.replay;
   const dur = { intro: S.introMs / 1000, plan: unlapse(S.plan.end || LIMIT), lab: 6 };
@@ -82,27 +84,121 @@ function drawBar(now) {
     intro: S.introQuick ? 1 : Math.min(1, (now - S.introT0) / S.introMs),
     plan: R.shown ? 1 : Math.min(1, unlapse(S.plan.tp) / dur.plan),
     lab: R.shown ? R.t / R.max : 0,
+    ch2: 0,
   };
-  const cur = R.shown ? 'lab' : frac.intro < 1 ? 'intro' : 'plan';
-  let done = 0, total = 0;
+  const total = dur.intro + dur.plan + dur.lab;
+  const cur = R.shown || frac.intro >= 1 ? 1 : 0;
+  const grow = [dur.intro, dur.plan + dur.lab, total * 0.22];
+  document.querySelectorAll('.chap').forEach((c, i) => { c.style.flexGrow = String(grow[i]); c.classList.toggle('cur', i === cur); });
+  let done = 0;
   for (const b of document.querySelectorAll('.seg')) {
     const k = b.dataset.seg;
-    b.style.flexGrow = String(dur[k]);
+    if (dur[k]) { b.style.flexGrow = String(dur[k]); done += dur[k] * frac[k]; }
     b.querySelector('.fill').style.width = (100 * frac[k]) + '%';
-    b.classList.toggle('cur', k === cur);
-    done += dur[k] * frac[k]; total += dur[k];
   }
   const ms = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
   $('#sb-time').textContent = `${ms(done)} / ${ms(total)}`;
 }
 
-// The automation loop, drawn step by step: protocol -> schedule -> run -> analyze -> back to the protocol; then the
-// schedule is singled out with the bottleneck underneath. Resolves when done (at once if quick).
+// Small tween for SVG geometry (CSS cannot animate these attributes everywhere).
+function tween(ms, from, to, apply) {
+  if (ms <= 0 || reduced) { apply(to); return; }
+  const t0 = performance.now();
+  const ease = (p) => (p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2);
+  const step = (now) => {
+    const p = Math.min(1, (now - t0) / ms), e = ease(p), v = {};
+    for (const k in to) v[k] = from[k] + (to[k] - from[k]) * e;
+    apply(v);
+    if (p < 1) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+
+// Focus 1 = Planning; focus 2 = Planning + Execution. The dark highlight stretches from one to the other, the tags
+// follow its centre, and a return arrow appears between the two boxes.
+const FOCUS = {
+  1: { w: 190, c: 360, tw: 150, tag: 'Focus 1 · now', nb: 'Must be', rest: 'fast · scalable · flexible' },
+  2: { w: 435, c: 482.5, tw: 160, tag: 'Focus 2 · next', nb: 'Re-plan', rest: 'while the lab runs' },
+};
+function setFocus(n, instant) {
+  const svg = $('#pipe'), f = FOCUS[n], prev = S.focusGeo || { w: 190, c: 360, tw: 150 };
+  const hl = svg.querySelector('.hl'), tag = svg.querySelector('.focus-tag'), neck = svg.querySelector('.neck');
+  const [tagRect, tagText] = [tag.querySelector('rect'), tag.querySelector('text')], neckText = neck.querySelector('text');
+  const boxes = svg.querySelectorAll('.box'), mid = svg.querySelector('.arrow[data-k="1"]');
+  boxes[1].classList.add('lit');
+  boxes[2].classList.toggle('lit', n === 2);
+  mid.classList.toggle('lit', n === 2);
+  mid.setAttribute('marker-end', n === 2 ? 'url(#head-lit)' : 'url(#head)');
+  svg.classList.toggle('f2', n === 2);
+  const swapText = () => {
+    tagText.textContent = f.tag;
+    neckText.querySelector('.nb').textContent = f.nb;
+    neckText.querySelector('.rest').textContent = f.rest;
+  };
+  if (instant) swapText();
+  else {
+    tagText.classList.add('swap'); neckText.classList.add('swap');
+    setTimeout(() => { swapText(); tagText.classList.remove('swap'); neckText.classList.remove('swap'); }, 260);
+  }
+  tween(instant ? 0 : 650, prev, { w: f.w, c: f.c, tw: f.tw }, (v) => {
+    hl.setAttribute('width', v.w);
+    tagRect.setAttribute('x', v.c - v.tw / 2); tagRect.setAttribute('width', v.tw); tagText.setAttribute('x', v.c);
+    neck.setAttribute('transform', `translate(${v.c - 360} 0)`);
+  });
+  S.focusGeo = { w: f.w, c: f.c, tw: f.tw };
+}
+
+// The header map: the loop in small, with a highlight that slides to the chapter on screen.
+function setMap(state) {
+  const map = $('#map');
+  if (map.dataset.state === String(state) && map.dataset.placed) return;
+  map.dataset.state = String(state); map.dataset.placed = '1';
+  const mbs = [...map.querySelectorAll('.mb')], ars = [...map.querySelectorAll('.ar')];
+  const [a, b] = state === 0 ? [0, 3] : state === 1 ? [1, 1] : [1, 2];
+  const left = mbs[a].offsetLeft, right = mbs[b].offsetLeft + mbs[b].offsetWidth;
+  const hl = map.querySelector('.hl');
+  hl.style.left = left + 'px'; hl.style.width = (right - left) + 'px';
+  mbs.forEach((m, i) => m.classList.toggle('lit', state > 0 && i >= a && i <= b));
+  ars.forEach((r, i) => r.classList.toggle('lit', state > 0 && i >= a && i < b));
+}
+function mapFromScroll() {
+  if (!$('#map').classList.contains('on')) return;
+  const y = innerHeight * 0.5, top = (id) => $(id).getBoundingClientRect().top;
+  const atEnd = innerHeight + scrollY >= document.documentElement.scrollHeight - 4;
+  setMap(atEnd || top('#ch2') < y ? 2 : top('#ch1') < y ? 1 : 0);
+}
+
+// The intro diagram shrinks and flies into the header map.
+function flyToMap() {
+  const svg = $('#pipe'), map = $('#map');
+  const src = svg.getBoundingClientRect(), dst = map.getBoundingClientRect();
+  const land = () => { map.classList.add('on'); delete map.dataset.placed; mapFromScroll(); };
+  if (reduced || !dst.width || !svg.animate) { land(); return; }
+  const ghost = svg.cloneNode(true);
+  ghost.removeAttribute('id'); ghost.setAttribute('aria-hidden', 'true');
+  ghost.classList.add('ghost');
+  // the ghost keeps #pipe's look through a wrapper with the same id-free styles
+  const wrap = document.createElement('div');
+  wrap.className = 'ghost-wrap';
+  Object.assign(wrap.style, { position: 'fixed', left: src.left + 'px', top: src.top + 'px', width: src.width + 'px', zIndex: 50,
+    pointerEvents: 'none', transformOrigin: '0 0' });
+  wrap.appendChild(ghost);
+  document.body.appendChild(wrap);
+  const k = dst.width / src.width;
+  const dx = dst.left - src.left, dy = dst.top + dst.height / 2 - (src.top + (src.height * k) / 2);
+  wrap.animate([{ transform: 'none', opacity: 1 }, { transform: `translate(${dx}px, ${dy}px) scale(${k})`, opacity: 0.15 }],
+    { duration: 800, easing: 'cubic-bezier(0.65, 0, 0.35, 1)' }).onfinish = () => wrap.remove();
+  setTimeout(land, 520);
+}
+
+// The automation loop, drawn step by step; then focus 1 (planning), focus 2 (planning + execution), back to focus 1,
+// and the diagram flies into the header map. Resolves when done (at once if quick).
 function intro(quick, g) {
   const svg = $('#pipe'), box = $('#intro');
-  const boxes = [...svg.querySelectorAll('.box')], arrows = [...svg.querySelectorAll('.arrow')];
-  boxes.forEach((b) => b.classList.remove('on'));
-  svg.classList.remove('looped', 'focus'); box.classList.remove('focus');
+  const boxes = [...svg.querySelectorAll('.box')], arrows = [...svg.querySelectorAll('.arrow:not(.back)')];
+  boxes.forEach((b) => b.classList.remove('on', 'lit'));
+  svg.classList.remove('looped', 'focus', 'f2'); box.classList.remove('focus');
+  S.focusGeo = null; setFocus(1, true); boxes.forEach((b) => b.classList.remove('lit'));
   for (const a of arrows) {
     const n = a.getTotalLength();
     a.style.strokeDasharray = `${n} ${n}`;
@@ -115,10 +211,17 @@ function intro(quick, g) {
     steps.push([450, () => { arrows[k].style.strokeDashoffset = '0'; setTimeout(() => { arrows[k].style.markerEnd = ''; }, 380); }]);
   });
   steps.push([500, () => svg.classList.add('looped')]);
-  steps.push([900, () => { svg.classList.add('focus'); box.classList.add('focus'); }]);
-  steps.push([3200, () => {}]);
+  steps.push([800, () => { svg.classList.add('focus'); box.classList.add('focus'); setFocus(1, true); }]);
+  steps.push([2600, () => setFocus(2, quick)]);
+  steps.push([2600, () => setFocus(1, quick)]);
+  steps.push([1300, () => (quick ? null : flyToMap())]);
+  steps.push([900, () => {}]);
   S.introMs = steps.reduce((s, [w]) => s + w, 0); S.introT0 = performance.now(); S.introQuick = quick;
-  if (quick) { steps.forEach(([, f]) => f()); return Promise.resolve(); }
+  if (quick) {
+    steps.forEach(([, f]) => f());
+    const map = $('#map'); map.classList.add('on'); delete map.dataset.placed; mapFromScroll();
+    return Promise.resolve();
+  }
   return new Promise((done) => {
     let k = 0;
     const next = () => {

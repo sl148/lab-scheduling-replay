@@ -15,10 +15,11 @@
     <nav><a href="index.html">The lab</a><a href="replay.html" aria-current="page">Results</a><a href="schedules.html">Method &amp; data</a></nav>
   </div>
   <div class="showbar"><div class="wrap">
-    <div class="segs" role="group" aria-label="Sections: click one to jump there">
-      <button class="seg" type="button" data-seg="intro"><span class="track"><span class="fill"></span></span><span class="nm">Overview</span></button>
-      <button class="seg" type="button" data-seg="plan"><span class="track"><span class="fill"></span></span><span class="nm">Planning</span></button>
-      <button class="seg" type="button" data-seg="lab"><span class="track"><span class="fill"></span></span><span class="nm">Lab replay</span></button>
+    <div class="map" id="map" data-state="0" aria-hidden="true"><span class="hl"></span><span class="mb">Protocol</span><span class="ar">→</span><span class="mb">Planning</span><span class="ar pe"><span class="a1">→</span><span class="a2">⇄</span></span><span class="mb">Execution</span><span class="ar">→</span><span class="mb">Analysis</span><span class="ar">↺</span></div>
+    <div class="segs" role="group" aria-label="Chapters: click a part to jump there">
+      <div class="chap" data-ch="0"><div class="tracks"><button class="seg" type="button" data-seg="intro" title="Overview"><span class="track"><span class="fill"></span></span></button></div><span class="nm">Overview</span></div>
+      <div class="chap" data-ch="1"><div class="tracks"><button class="seg" type="button" data-seg="plan" title="Planning race"><span class="track"><span class="fill"></span></span></button><button class="seg" type="button" data-seg="lab" title="Lab replay"><span class="track"><span class="fill"></span></span></button></div><span class="nm">1 · Planning</span></div>
+      <div class="chap soon" data-ch="2"><div class="tracks"><button class="seg" type="button" data-seg="ch2" title="Coming next"><span class="track"><span class="fill"></span></span></button></div><span class="nm">2 · + Execution</span></div>
     </div>
     <span class="sb-time" id="sb-time" aria-hidden="true">0:00 / 0:00</span>
   </div></div></header>
@@ -31,26 +32,30 @@
     </section>
 
     <section class="intro card" id="intro" aria-label="Where planning fits in lab automation">
-      <svg id="pipe" viewBox="0 0 1000 300" role="img" aria-label="Lab automation loop: protocol, planning, execution, analysis, and back to the protocol. Our focus is planning; planning must be fast, scalable and flexible.">
+      <svg id="pipe" class="pipe" viewBox="0 0 1000 300" role="img" aria-label="Lab automation loop: protocol, planning, execution, analysis, and back to the protocol. Focus 1 is planning, which must be fast, scalable and flexible. Focus 2, next, is planning during execution.">
         <defs>
-          <marker id="head" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-            <path d="M0,0 L10,5 L0,10 z" class="head"></path>
-          </marker>
+          <marker id="head" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="head"></path></marker>
+          <marker id="head-lit" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="head-lit"></path></marker>
         </defs>
-        <g class="focus-tag"><rect x="293" y="6" width="134" height="30" rx="15"></rect><text x="360" y="26">Our focus</text></g>
+        <rect class="hl" x="265" y="52" width="190" height="96" rx="20"></rect>
+        <g class="focus-tag"><rect x="285" y="6" width="150" height="30" rx="15"></rect><text x="360" y="26">Focus 1 · now</text></g>
         <g class="box" data-k="0"><rect x="20" y="52" width="190" height="96" rx="20"></rect><text class="t" x="115" y="94">Protocol</text><text class="s" x="115" y="120">what to do</text></g>
         <g class="box" data-k="1"><rect x="265" y="52" width="190" height="96" rx="20"></rect><text class="t" x="360" y="94">Planning</text><text class="s" x="360" y="120">who does what, when</text></g>
         <g class="box" data-k="2"><rect x="510" y="52" width="190" height="96" rx="20"></rect><text class="t" x="605" y="94">Execution</text><text class="s" x="605" y="120">robots and machines</text></g>
         <g class="box" data-k="3"><rect x="755" y="52" width="190" height="96" rx="20"></rect><text class="t" x="850" y="94">Analysis</text><text class="s" x="850" y="120">read the results</text></g>
         <path class="arrow" data-k="0" d="M216 100 H259" marker-end="url(#head)"></path>
-        <path class="arrow" data-k="1" d="M461 100 H504" marker-end="url(#head)"></path>
+        <path class="arrow" data-k="1" d="M461 92 H504" marker-end="url(#head)"></path>
         <path class="arrow" data-k="2" d="M706 100 H749" marker-end="url(#head)"></path>
         <path class="arrow loop" data-k="3" d="M850 154 C850 300, 115 300, 115 160" marker-end="url(#head)"></path>
+        <path class="arrow back lit" d="M504 112 H461" marker-end="url(#head-lit)"></path>
         <text class="loop-label" x="482" y="294">refine the protocol</text>
-        <g class="neck"><path d="M360 154 v12" class="neck-tick"></path><rect x="185" y="168" width="350" height="36" rx="18"></rect><text x="360" y="192"><tspan class="nb">Must be</tspan> fast · scalable · flexible</text></g>
+        <g class="neck"><path d="M360 154 v12" class="neck-tick"></path><rect x="185" y="168" width="350" height="36" rx="18"></rect><text x="360" y="192"><tspan class="nb">Must be</tspan> <tspan class="rest">fast · scalable · flexible</tspan></text></g>
       </svg>
     </section>
     <p class="card" id="error" hidden></p>
+
+    <section class="chap-sec" id="ch1" aria-labelledby="ch1-h">
+    <header class="chapter"><span class="no" aria-hidden="true">01</span><div><h2 id="ch1-h">Planning</h2><p class="muted">Two planners, one lab. Who finds the shorter schedule?</p></div></header>
 
     <div class="toolbar" id="planning">
       <span class="tl-label" id="tl-label">Planning · time-lapse</span>
@@ -115,6 +120,11 @@
       </section>
       <p class="muted small fine">Layout for looks only; every arm move takes 3 min. <a href="schedules.html">How the schedules were checked</a></p>
     </div>
+    </section>
+
+    <section class="chap-sec soon" id="ch2" aria-labelledby="ch2-h">
+      <header class="chapter"><span class="no" aria-hidden="true">02</span><div><h2 id="ch2-h">Planning + execution <span class="soon-badge">Coming next</span></h2><p class="muted">A machine stops mid-run. The planner re-plans while the lab keeps going.</p></div></header>
+    </section>
   </div></main>
 
   <footer class="site"><div class="wrap">Illustrative lab: machine counts and step durations are not from a real lab. Built with three.js and d3.</div></footer>
