@@ -20,7 +20,8 @@
   --neutral: #8a8a8a;
   --neutral-light: #bdbdbd;
   --accent: #16161a;
-  --win: #7c3aed;
+  --ours: #7c3aed;
+  --on-ours: #ffffff;
   --radius: 14px;
   --shadow: 0 1px 2px rgb(20 20 30 / 0.04), 0 8px 24px rgb(20 20 30 / 0.06);
   --font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
@@ -42,7 +43,8 @@
     --neutral: #8f8f96;
     --neutral-light: #5e5e64;
     --accent: #f0f0f2;
-    --win: #a78bfa;
+    --ours: #a78bfa;
+    --on-ours: #16161a;
     --shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 8px 24px rgb(0 0 0 / 0.25);
   }
 }
@@ -121,7 +123,10 @@ section.duo + section, .duo + .card, .card + .duo { margin-top: 18px; }
 /* planning */
 .pcol { padding: 20px 22px; position: relative; overflow: hidden; }
 .pcol::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 4px; background: var(--neutral-light); }
-.pcol.ours::before { background: var(--accent); }
+.pcol.ours::before { background: var(--ours); }
+.pcol.ours .state { border-top-color: var(--ours); }
+.pcol.ours.done .state { background: var(--ours); }
+.pcol.ours .badge { background: var(--ours); color: var(--on-ours); }
 .phead { display: flex; align-items: center; gap: 10px; }
 .pname { font-family: var(--display); font-weight: 700; font-size: 20px; flex: 1; }
 .badge { font-family: var(--display); font-weight: 700; font-size: 13px; padding: 3px 10px; border-radius: 999px; background: var(--accent); color: var(--surface-1); }
@@ -144,10 +149,10 @@ section.duo + section, .duo + .card, .card + .duo { margin-top: 18px; }
 .plot .axis .tick line { stroke: var(--grid); }
 .plot .axis .domain { stroke: var(--axis); }
 .plot .series path { fill: none; stroke-width: 2.5; }
-.plot .series.ours path { stroke: var(--text-primary); }
+.plot .series.ours path { stroke: var(--ours); }
 .plot .series.vs path { stroke: var(--neutral); stroke-dasharray: 6 4; }
 .plot .series circle { stroke: var(--surface-1); stroke-width: 2; }
-.plot .series.ours circle { fill: var(--text-primary); }
+.plot .series.ours circle { fill: var(--ours); }
 .plot .series.vs circle { fill: var(--neutral); }
 .plot .end-label { fill: var(--text-primary); font: 700 13px var(--display); }
 .plot .end-label[hidden] { display: none; }
@@ -178,7 +183,18 @@ section.duo + section, .duo + .card, .card + .duo { margin-top: 18px; }
   padding: 1px 6px; border-radius: 6px; white-space: nowrap; pointer-events: none; }
 .lbl b { color: var(--text-primary); font-weight: 600; }
 .progress { height: 5px; background: var(--grid); }
-.progress > div { height: 100%; width: 0; background: var(--accent); }
+.progress > div { height: 100%; width: 0; background: var(--neutral); }
+
+/* our planner is violet everywhere, the baseline gray: a 4 px top bar on each of its panels, as on the planning cards */
+.side > .lab, .side > .card { border-top: 4px solid var(--neutral-light); }
+.side > [data-plan="ours"], .side:first-child > .card { border-top-color: var(--ours); }
+[data-plan="ours"] .progress > div { background: var(--ours); }
+[data-plan="ours"] .banner { background: var(--ours); color: var(--on-ours); }
+[data-plan="vs"] .banner { background: var(--neutral); color: #fff; }
+#gantt-ours .now { stroke: var(--ours); }
+#gantt-vs .now { stroke: var(--neutral); }
+#hl-ours { color: var(--ours); }
+table.data th.ours { box-shadow: inset 0 -3px 0 var(--ours); }
 
 /* gantt */
 .gantt { position: relative; min-height: 300px; }
@@ -298,22 +314,22 @@ body.intro-only .chap-sec, body.intro-only footer.site { opacity: 0; visibility:
 
 /* the result, between planning and the lab replay: violet marks it, and only it */
 .pcol { transition: box-shadow 0.5s, opacity 0.5s, transform 0.5s; }
-.decided .pcol.win { box-shadow: 0 0 0 3px var(--win), var(--shadow); transform: translateY(-3px); }
-.decided .pcol.win::before { background: var(--win); }
-.decided .pcol.win .badge { background: var(--win); }
+.decided .pcol.win { box-shadow: 0 0 0 3px var(--ours), var(--shadow); transform: translateY(-3px); }
+.decided .pcol.win::before { background: var(--ours); }
+.decided .pcol.win .badge { background: var(--ours); }
 .decided .pcol.lose { opacity: 0.55; }
 .plot .series { transition: opacity 0.5s; }
 .decided .plot .series.vs { opacity: 0.4; }
 .plot .gap { opacity: 0; transition: opacity 0.5s 0.2s; }
 .decided .plot .gap { opacity: 1; }
-.plot .gap .ghost { stroke: var(--win); stroke-width: 1.5; stroke-dasharray: 3 4; fill: none; }
-.plot .gap .arr { stroke: var(--win); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; fill: none; }
-.plot .gap text { font: 700 17px var(--display); fill: var(--win); paint-order: stroke; stroke: var(--surface-1); stroke-width: 5px; }
-.plot .gap .ring { fill: none; stroke: var(--win); stroke-width: 2.5; }
+.plot .gap .ghost { stroke: var(--ours); stroke-width: 1.5; stroke-dasharray: 3 4; fill: none; }
+.plot .gap .arr { stroke: var(--ours); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; fill: none; }
+.plot .gap text { font: 700 17px var(--display); fill: var(--ours); paint-order: stroke; stroke: var(--surface-1); stroke-width: 5px; }
+.plot .gap .ring { fill: none; stroke: var(--ours); stroke-width: 2.5; }
 .plot .gap .fast { animation: fadein 0.5s 1.6s both; }
 @keyframes fadein { from { opacity: 0; } }
 section.verdict { margin-top: 18px; display: grid; grid-template-columns: 1fr 1fr auto; align-items: center; gap: 20px 40px; padding: 22px 26px;
-  border: 2px solid var(--win); }
+  border: 2px solid var(--ours); }
 @media (max-width: 860px) { section.verdict { grid-template-columns: 1fr; } }
 .verdict[hidden] { display: none; }
 .verdict.pop { animation: pop 0.6s cubic-bezier(0.2, 0.9, 0.3, 1.2); }
@@ -321,18 +337,17 @@ section.verdict { margin-top: 18px; display: grid; grid-template-columns: 1fr 1f
 .verdict.pop #v-fast { animation: pop 0.6s 1.6s cubic-bezier(0.2, 0.9, 0.3, 1.2) both; }
 .v-stat[hidden] { display: none; }
 .v-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-.v-ic { width: 30px; height: 30px; fill: none; stroke: var(--win); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
-.v-big { font: 700 clamp(30px, 3.4vw, 44px) / 1 var(--display); letter-spacing: -0.02em; color: var(--win); font-variant-numeric: tabular-nums; }
+.v-ic { width: 30px; height: 30px; fill: none; stroke: var(--ours); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.v-big { font: 700 clamp(30px, 3.4vw, 44px) / 1 var(--display); letter-spacing: -0.02em; color: var(--ours); font-variant-numeric: tabular-nums; }
 .v-k { font-size: 15px; color: var(--text-secondary); }
 .v-bars { display: grid; grid-template-columns: auto 1fr; gap: 6px 10px; align-items: center; margin-top: 12px; font: 600 13px var(--display); }
 .v-bars .who { color: var(--text-secondary); }
 .v-bars .bar { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .v-bars .bar i { display: block; height: 12px; border-radius: 0 4px 4px 0; background: var(--neutral-light); min-width: 3px; transform-origin: left;
   transition: transform 0.9s cubic-bezier(0.65, 0, 0.35, 1); }
-.v-bars .bar.ours i { background: var(--win); }
+.v-bars .bar.ours i { background: var(--ours); }
 .v-bars .bar span { white-space: nowrap; font-variant-numeric: tabular-nums; }
-.verdict .btn.v-next { position: relative; overflow: hidden; background: var(--win); color: #fff; border-color: var(--win); font: 700 15px var(--display); padding: 11px 22px; }
-@media (prefers-color-scheme: dark) { .verdict .btn.v-next { color: #16161a; } }
+.verdict .btn.v-next { position: relative; overflow: hidden; background: var(--ours); color: var(--on-ours); border-color: var(--ours); font: 700 15px var(--display); padding: 11px 22px; }
 .v-count { position: absolute; left: 0; bottom: 0; height: 3px; width: 0; background: currentColor; opacity: 0.7; }
 .verdict.counting .v-count { animation: count linear forwards; animation-duration: var(--hold, 8s); }
 @keyframes count { to { width: 100%; } }
