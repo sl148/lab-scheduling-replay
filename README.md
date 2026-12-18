@@ -20,8 +20,8 @@ a planner.
 
 ## What is here
 
-- `docs/`: the site (GitHub Pages). `index.html` (the lab), `replay.html` (results: planning time, both schedules
-  in 3D on one clock, and their Gantt charts), `schedules.html` (method, all batch sizes, how the plans were
+- `docs/`: the site (GitHub Pages). `index.html` (results, the front page: planning time, both schedules
+  in 3D on one clock, and their Gantt charts; `replay.html` forwards there), `lab.html` (the lab), `schedules.html` (method, all batch sizes, how the plans were
   checked). three.js and d3 are vendored in `docs/vendor/` with their licenses.
 - `recorded/lab-N/`: for each batch, the PDDL domain and problem, the lab specification (`spec.json`), each
   planner's best plan (`ours.plan`, `optic.plan`, `tfd.plan`, `cp4tp.plan`) as a PDDL temporal plan, and

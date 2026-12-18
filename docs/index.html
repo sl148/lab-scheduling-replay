@@ -3,76 +3,156 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Lab scheduling replay</title>
-  <meta name="description" content="A simulated wet lab where an automated planner decides which machine does what, and when. Recorded schedules from two planners, replayed in 3D.">
+  <title>Who finishes first? · Lab scheduling replay</title>
+  <link rel="preload" href="vendor/fonts/space-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="css/site.css">
+  <link rel="stylesheet" href="css/learn.css">
   <script type="importmap">{ "imports": { "three": "./vendor/three.module.js" } }</script>
+  <script src="vendor/d3.min.js"></script>
 </head>
-<body>
-  <header class="site"><div class="wrap">
-    <a class="brand" href="index.html">Lab scheduling replay</a>
-    <nav><a href="index.html" aria-current="page">The lab</a><a href="replay.html">Results</a><a href="schedules.html">Method &amp; data</a></nav>
-  </div></header>
+<body class="intro-only">
+  <header class="site timeline-only">
+  <div class="showbar"><div class="wrap">
+    <div class="segs" role="group" aria-label="Master timeline: click a part to jump there">
+      <div class="chap" data-ch="0"><div class="tracks"><button class="seg" type="button" data-seg="intro" title="Overview"><span class="track"><span class="fill"></span></span></button></div><span class="nm">Overview</span></div>
+      <div class="chap" data-ch="1"><div class="tracks"><button class="seg" type="button" data-seg="plan" title="Planning race"><span class="track"><span class="fill"></span></span></button><button class="seg" type="button" data-seg="lab" title="Lab replay"><span class="track"><span class="fill"></span></span></button></div><span class="nm">Planning</span></div>
+      <div class="chap" data-ch="2"><div class="tracks"><button class="seg" type="button" data-seg="ch2" title="Learn from a failure"><span class="track"><span class="fill"></span></span></button></div><span class="nm">Planning + Execution</span></div>
+    </div>
+    <span class="sb-time" id="sb-time" aria-hidden="true">0:00 / 0:00</span>
+  </div></div></header>
 
   <main><div class="wrap">
-    <h1>Who does what, and when, in an automated lab</h1>
-    <p class="lead">Plates for three kinds of assay share 11 machines and 2 robot arms. A planner decides which machine takes which plate, in what order, and when to prepare reagents or change an incubator's temperature. With <b id="hl-plates">12</b> plates, our planner's schedule finishes everything in <b id="hl-ours">—</b> hours, and the schedule from OPTIC, a widely used temporal planner, in <b id="hl-optic">—</b> hours. Both planners found their schedules within seconds.</p>
-    <p style="display:flex;gap:10px;flex-wrap:wrap;margin:0 0 26px"><a class="btn primary" href="replay.html">See the results</a><a class="btn" href="schedules.html">How they were made</a></p>
+    <section class="hero">
+      <p class="eyebrow">Automated wet-lab scheduling</p>
+      <h1 class="display">Same lab. Same plates.<br>Who finishes first?</h1>
+      <p class="sub"><b id="plates-n">12</b> plates, 11 machines, 2 robot arms. Two planners race to schedule them.</p>
+    </section>
 
-    <section class="lab" id="floor">
-      <div class="hud"><span class="name">The lab floor</span><span class="count">Drag to turn, scroll to zoom</span></div>
-      <div class="view"></div>
+    <section class="intro card" id="intro" aria-label="Where planning fits in lab automation">
+      <svg id="pipe" class="pipe" viewBox="0 0 1000 316" role="img" aria-label="Lab automation loop: protocol, planning, execution, analysis, and back to the protocol. Focus 1 is planning, which must be fast, scalable and flexible. Focus 2, next, is planning during execution.">
+        <defs>
+          <marker id="head" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="head"></path></marker>
+          <marker id="head-lit" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="head-lit"></path></marker>
+        </defs>
+        <rect class="hl" x="265" y="52" width="190" height="112" rx="20"></rect>
+        <g class="focus-tag"><rect x="285" y="6" width="150" height="30" rx="15"></rect><text x="360" y="26">Focus 1 · now</text></g>
+        <g class="box" data-k="0"><rect x="20" y="52" width="190" height="112" rx="20"></rect><g class="ic" transform="translate(100 62) scale(1.25)"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 2.5h6v3H9z"/><path d="M8.5 10.5h7M8.5 14h7M8.5 17.5h4"/></g><text class="t" x="115" y="122">Protocol</text><text class="s" x="115" y="146">what to do</text></g>
+        <g class="box" data-k="1"><rect x="265" y="52" width="190" height="112" rx="20"></rect><g class="ic" transform="translate(345 62) scale(1.25)"><path d="M3.5 3.5v17h17"/><path class="bar" d="M7.5 8h6M11 12.5h7M8.5 17h5"/></g><text class="t" x="360" y="122">Planning</text><text class="s" x="360" y="146">who does what, when</text></g>
+        <g class="box" data-k="2"><rect x="510" y="52" width="190" height="112" rx="20"></rect><g class="ic" transform="translate(590 62) scale(1.25)"><path d="M3.5 20.5h12"/><path d="M6.5 20.5v-3h6v3"/><path d="M9.5 17.5 7 11l7.5-4.5"/><circle cx="7" cy="11" r="1.7"/><path d="m14.5 6.5 3.6-1.6M14.5 6.5l1.8 3.4"/></g><text class="t" x="605" y="122">Execution</text><text class="s" x="605" y="146">robots and machines</text></g>
+        <g class="box" data-k="3"><rect x="755" y="52" width="190" height="112" rx="20"></rect><g class="ic" transform="translate(835 62) scale(1.25)"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/><path d="m7.4 12 2-2.4 2 1.5 2-2.9"/></g><text class="t" x="850" y="122">Analysis</text><text class="s" x="850" y="146">read the results</text></g>
+        <path class="arrow" data-k="0" d="M216 108 H259" marker-end="url(#head)"></path>
+        <path class="arrow" data-k="1" d="M461 100 H504" marker-end="url(#head)"></path>
+        <path class="arrow" data-k="2" d="M706 108 H749" marker-end="url(#head)"></path>
+        <path class="arrow loop" data-k="3" d="M850 170 C850 316, 115 316, 115 176" marker-end="url(#head)"></path>
+        <path class="arrow back lit" d="M504 120 H461" marker-end="url(#head-lit)"></path>
+        <text class="loop-label" x="482" y="308">refine the protocol</text>
+        <g class="neck"><path d="M360 170 v12" class="neck-tick"></path><rect x="185" y="184" width="350" height="36" rx="18"></rect><text x="360" y="208"><tspan class="nb">Must be</tspan> <tspan class="rest">fast · scalable · flexible</tspan></text></g>
+      </svg>
     </section>
     <p class="card" id="error" hidden></p>
 
-    <section class="grid2">
-      <div class="card">
-        <h2>The machines</h2>
-        <div class="table-wrap">
-          <table class="data">
-            <thead><tr><th>Machine</th><th>Count</th><th style="text-align:left">What it does here</th></tr></thead>
-            <tbody>
-              <tr><td>Liquid handler</td><td>2</td><td style="text-align:left">Pipettes samples and reagents, and prepares the shared reagent lots</td></tr>
-              <tr><td>Centrifuge</td><td>1</td><td style="text-align:left">Spins two PCR plates at a time, so it stays balanced</td></tr>
-              <tr><td>Plate sealer</td><td>1</td><td style="text-align:left">Seals PCR plates before cycling</td></tr>
-              <tr><td>Thermocycler</td><td>2</td><td style="text-align:left">Runs the 90-minute PCR program</td></tr>
-              <tr><td>Incubator</td><td>3</td><td style="text-align:left">Holds plates at 37 °C (cells) or 25 °C (ELISA); one temperature at a time</td></tr>
-              <tr><td>Plate washer</td><td>1</td><td style="text-align:left">Washes ELISA plates between steps</td></tr>
-              <tr><td>Plate reader</td><td>1</td><td style="text-align:left">Reads every plate at the end</td></tr>
-              <tr><td>Robot arm on a rail</td><td>2</td><td style="text-align:left">Brings a plate to its next machine (3 min per move)</td></tr>
-            </tbody>
-          </table>
-        </div>
+    <section class="chap-sec" id="ch1" aria-labelledby="ch1-h">
+    <header class="chapter"><span class="no" aria-hidden="true">01</span><div><h2 id="ch1-h">Planning</h2><p class="muted">Two planners, one lab. Who finds the shorter schedule?</p></div></header>
+
+    <div class="toolbar" id="planning">
+      <span class="tl-label" id="tl-label">Planning · time-lapse</span>
+      <span class="grow"></span>
+      <button class="btn ghost" id="skip" type="button">Skip ▸</button>
+      <button class="btn ghost" id="again" type="button">↻ Replay</button>
+    </div>
+
+    <section class="duo" aria-label="Planning">
+      <div class="pcol card ours" data-slot="ours">
+        <div class="phead"><span class="state" aria-hidden="true"></span><span class="pname">Our planner</span><span class="badge" hidden></span></div>
+        <div class="pclock">0.0 s</div>
+        <div class="pstatus" aria-live="polite">Planning…</div>
+        <div class="pbest"><span class="big">—</span><span class="muted">best schedule</span></div>
       </div>
-      <div class="card">
-        <h2>What links the plates</h2>
-        <ul class="rules">
-          <li><b>Shared reagents.</b> One master-mix lot serves up to 4 PCR plates and one antibody lot up to 4 ELISA plates. A liquid handler has to make the lot before those plates can use it.</li>
-          <li><b>Balanced spins.</b> The centrifuge only runs with two PCR plates in it, so one plate may wait for another.</li>
-          <li><b>Incubator temperature.</b> Cell plates need 37 °C and ELISA plates 25 °C. Changing an incubator takes 15 minutes, so grouping plates by temperature saves time.</li>
-        </ul>
-        <h3 style="margin-top:16px">What the planner decides</h3>
-        <p class="muted" style="margin:0">Which machine and which robot arm each step uses, the order plates go in, when each reagent lot is made, which PCR plates spin together, and when each incubator changes temperature, so that the last plate is finished as early as possible.</p>
+      <div class="pcol card vs" data-slot="vs">
+        <div class="phead"><span class="state" aria-hidden="true"></span><span class="pname">OPTIC</span><span class="badge" hidden></span></div>
+        <div class="pclock">0.0 s</div>
+        <div class="pstatus" aria-live="polite">Planning…</div>
+        <div class="pbest"><span class="big">—</span><span class="muted">best schedule</span></div>
       </div>
     </section>
 
-    <section class="card">
-      <h2>The three recipes</h2>
-      <p class="muted" style="margin-top:0">Each plate follows its assay's steps in order. Minutes are per step.</p>
-      <div id="recipes"></div>
+    <section class="card plot-card" aria-label="Best schedule found over planning time">
+      <div class="plot" id="plot"></div>
+      <p class="muted small note">Time-lapse of the recorded runs · 300 s and 16 GiB each</p>
     </section>
 
-    <section class="card">
-      <h2>About this lab</h2>
-      <ul class="rules">
-        <li>The lab is illustrative: machine counts and step durations are chosen to be plausible, not taken from a real lab.</li>
-        <li>Batches of 6, 12 and 24 plates hold a third of each assay.</li>
-        <li>The site replays recorded schedules; it never runs a planner. Every schedule passes an independent check of the lab rules (<a href="schedules.html">details</a>).</li>
+    <section class="card verdict" id="verdict" hidden aria-live="polite">
+      <div class="v-stat" id="v-lab">
+        <div class="v-head"><svg class="v-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 3h11M6.5 21h11M8 3c0 5.5 8 5.5 8 9s-8 3.5-8 9M16 3c0 5.5-8 5.5-8 9s8 3.5 8 9"/></svg><b class="v-big" id="v-diff">—</b><span class="v-k">lab time</span></div>
+        <div class="v-bars"></div>
+      </div>
+      <div class="v-stat" id="v-fast">
+        <div class="v-head"><svg class="v-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 13.5V9.5M9.5 2.5h5M12 2.5V6M18.3 6.7l1.6-1.6"/></svg><b class="v-big" id="v-t">—</b><span class="v-k">to beat <span class="v-name">OPTIC</span>’s best</span></div>
+        <div class="v-bars"></div>
+      </div>
+      <button class="btn v-next" id="watch" type="button">Watch ▸<span class="v-count" aria-hidden="true"></span></button>
+    </section>
+
+    <div id="results" hidden>
+      <div class="toolbar">
+        <span class="tl-label">The lab · <span class="clock" id="clock">0:00</span></span>
+        <div class="scrub"><input id="scrub" type="range" min="0" max="1" step="1" value="0" aria-label="Lab time"></div>
+        <button class="btn primary" id="play" type="button">Play</button>
+        <button class="btn ghost" id="restart" type="button">↺</button>
+      </div>
+      <ul class="legend" aria-label="Colors">
+        <li><span class="sw pcr"></span>PCR</li>
+        <li><span class="sw elisa"></span>ELISA</li>
+        <li><span class="sw cell"></span>Cell</li>
+        <li><span class="sw prep"></span>Reagent</li>
+        <li><span class="sw temp"></span>Temperature change</li>
       </ul>
+      <section class="duo pair" aria-label="The lab and the schedule, for each planner">
+        <div class="side">
+          <div class="lab" data-plan="ours">
+            <div class="hud"><span class="name">Our planner</span><span class="count">—</span></div>
+            <div class="view"></div>
+            <div class="banner" hidden></div>
+            <div class="progress"><div></div></div>
+          </div>
+          <div class="card"><h3 id="g-ours-h">Schedule</h3><div class="gantt" id="gantt-ours"></div></div>
+        </div>
+        <div class="side">
+          <div class="lab" data-plan="vs">
+            <div class="hud"><span class="name">OPTIC</span><span class="count">—</span></div>
+            <div class="view"></div>
+            <div class="banner" hidden></div>
+            <div class="progress"><div></div></div>
+          </div>
+          <div class="card"><h3 id="g-vs-h">Schedule</h3><div class="gantt" id="gantt-vs"></div></div>
+        </div>
+      </section>
+      <p class="muted small fine">Layout for looks only; every arm move takes 3 min. <a href="schedules.html">How the schedules were checked</a></p>
+    </div>
+    </section>
+
+    <section class="chap-sec" id="ch2" aria-labelledby="ch2-h">
+      <header class="chapter"><span class="no" aria-hidden="true">02</span><div><h2 id="ch2-h">Planning + execution</h2><p class="muted">A step fails in the lab. Simulation finds why, a VLM rewrites the skill, and the lab carries on.</p></div></header>
+      <section class="card learn" aria-label="Learning from a failed step">
+        <div class="learn-bar">
+          <div id="learn-steps" role="group" aria-label="Jump to a step" style="display:contents"></div>
+          <span class="grow"></span>
+          <button class="btn ghost" id="learn-again" type="button">↻ Replay</button>
+          <button class="btn primary" id="learn-play" type="button">Pause</button>
+        </div>
+        <div id="learn-stage"></div>
+        <ul class="learn-legend fine">
+          <li><span class="sw fail"></span>Failed run</li>
+          <li><span class="sw ok"></span>Pipette hung</li>
+          <li><span class="sw ours"></span>Skill rewritten by the VLM</li>
+        </ul>
+        <p class="muted small fine">Illustration of the loop, not recorded runs.</p>
+      </section>
     </section>
   </div></main>
 
-  <footer class="site"><div class="wrap">Illustrative lab: machine counts and step durations are not from a real lab. Built with three.js and d3.</div></footer>
-  <script type="module" src="js/home.js"></script>
+  <footer class="site"><div class="wrap">Illustrative lab: machine counts and step durations are not from a real lab. <a href="lab.html">The lab</a> · <a href="schedules.html">Method &amp; data</a> · Built with three.js and d3.</div></footer>
+  <script type="module" src="js/replay.js"></script>
+  <script type="module">import { startLearn } from './js/learn.js'; startLearn();</script>
 </body>
 </html>
