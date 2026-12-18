@@ -82,16 +82,16 @@ function jump(seg) {
 // The chapter bar: Overview | 1 Planning (race, lab replay) | 2 + Execution (coming next), sized by real seconds.
 function drawBar(now) {
   const R = S.replay;
-  const dur = { intro: S.introMs / 1000, plan: unlapse(S.plan.end || LIMIT) + HOLD / 1000, lab: 6 };
+  const dur = { intro: S.introMs / 1000, plan: unlapse(S.plan.end || LIMIT) + HOLD / 1000, lab: 6, ch2: 45 };
   const held = S.verdictT0 ? Math.min(HOLD, now - S.verdictT0) / 1000 : 0;
   const frac = {
     intro: S.introQuick ? 1 : Math.min(1, (now - S.introT0) / S.introMs),
     plan: R.shown ? 1 : Math.min(1, (unlapse(S.plan.tp) + held) / dur.plan),
     lab: R.shown ? R.t / R.max : 0,
-    ch2: 0,
+    ch2: window.__ch2Progress || 0,
   };
-  const total = dur.intro + dur.plan + dur.lab;
-  const grow = [dur.intro, dur.plan + dur.lab, total * 0.22];
+  const total = dur.intro + dur.plan + dur.lab + dur.ch2;
+  const grow = [dur.intro, dur.plan + dur.lab, dur.ch2];
   document.querySelectorAll('.chap').forEach((c, i) => { c.style.flexGrow = String(grow[i]); });
   let done = 0;
   for (const b of document.querySelectorAll('.seg')) {

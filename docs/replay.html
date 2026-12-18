@@ -6,6 +6,7 @@
   <title>Who finishes first? · Lab scheduling replay</title>
   <link rel="preload" href="vendor/fonts/space-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="css/site.css">
+  <link rel="stylesheet" href="css/learn.css">
   <script type="importmap">{ "imports": { "three": "./vendor/three.module.js" } }</script>
   <script src="vendor/d3.min.js"></script>
 </head>
@@ -15,7 +16,7 @@
     <div class="segs" role="group" aria-label="Master timeline: click a part to jump there">
       <div class="chap" data-ch="0"><div class="tracks"><button class="seg" type="button" data-seg="intro" title="Overview"><span class="track"><span class="fill"></span></span></button></div><span class="nm">Overview</span></div>
       <div class="chap" data-ch="1"><div class="tracks"><button class="seg" type="button" data-seg="plan" title="Planning race"><span class="track"><span class="fill"></span></span></button><button class="seg" type="button" data-seg="lab" title="Lab replay"><span class="track"><span class="fill"></span></span></button></div><span class="nm">Planning</span></div>
-      <div class="chap soon" data-ch="2"><div class="tracks"><button class="seg" type="button" data-seg="ch2" title="Coming next"><span class="track"><span class="fill"></span></span></button></div><span class="nm">Planning + Execution</span></div>
+      <div class="chap" data-ch="2"><div class="tracks"><button class="seg" type="button" data-seg="ch2" title="Learn from a failure"><span class="track"><span class="fill"></span></span></button></div><span class="nm">Planning + Execution</span></div>
     </div>
     <span class="sb-time" id="sb-time" aria-hidden="true">0:00 / 0:00</span>
   </div></div></header>
@@ -130,12 +131,28 @@
     </div>
     </section>
 
-    <section class="chap-sec soon" id="ch2" aria-labelledby="ch2-h">
-      <header class="chapter"><span class="no" aria-hidden="true">02</span><div><h2 id="ch2-h">Planning + execution <span class="soon-badge">Coming next</span></h2><p class="muted">A machine stops mid-run. The planner re-plans while the lab keeps going.</p></div></header>
+    <section class="chap-sec" id="ch2" aria-labelledby="ch2-h">
+      <header class="chapter"><span class="no" aria-hidden="true">02</span><div><h2 id="ch2-h">Planning + execution</h2><p class="muted">A step fails in the lab. Simulation finds why, a VLM rewrites the skill, and the lab carries on.</p></div></header>
+      <section class="card learn" aria-label="Learning from a failed step">
+        <div class="learn-bar">
+          <div id="learn-steps" role="group" aria-label="Jump to a step" style="display:contents"></div>
+          <span class="grow"></span>
+          <button class="btn ghost" id="learn-again" type="button">↻ Replay</button>
+          <button class="btn primary" id="learn-play" type="button">Pause</button>
+        </div>
+        <div id="learn-stage"></div>
+        <ul class="learn-legend fine">
+          <li><span class="sw fail"></span>Failed run</li>
+          <li><span class="sw ok"></span>Pipette hung</li>
+          <li><span class="sw ours"></span>Skill rewritten by the VLM</li>
+        </ul>
+        <p class="muted small fine">Illustration of the loop, not recorded runs.</p>
+      </section>
     </section>
   </div></main>
 
   <footer class="site"><div class="wrap">Illustrative lab: machine counts and step durations are not from a real lab. Built with three.js and d3.</div></footer>
   <script type="module" src="js/replay.js"></script>
+  <script type="module">import { startLearn } from './js/learn.js'; startLearn();</script>
 </body>
 </html>
