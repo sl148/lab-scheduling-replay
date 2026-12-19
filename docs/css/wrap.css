@@ -12,4 +12,6 @@
 .pipe.wrap-loop .take text { font: 600 16px var(--display); fill: var(--text-primary); text-anchor: middle; }
 .pipe.wrap-loop .take text.t2 { font: 14px var(--font); fill: var(--text-secondary); }
 .pipe.wrap-loop .take .nb { font-weight: 700; }
+.pipe.wrap-loop.idle .box, .pipe.wrap-loop.idle .arrow { opacity: 0.16; transform: none; }
+.pipe.wrap-loop.idle .back { opacity: 0; }
 @media (prefers-reduced-motion: reduce) { .pipe.wrap-loop * { transition: none !important; } }

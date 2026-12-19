@@ -27,12 +27,12 @@ const el = (tag, attrs = {}, parent) => {
 
 // ---------- timeline (seconds), from the clips' lengths ----------
 const T = (() => {
-  const fail = [0, C.fail.dur], freeze = [fail[1], fail[1] + 1.4];
-  const grid = [freeze[1], freeze[1] + C.grid.dur + 0.8];
-  const feed = [grid[1], grid[1] + 0.8], code = [feed[1] - 0.2, feed[1] + 4.0];
-  const back = [code[1], code[1] + 1.0], ok = [back[1], back[1] + C.ok.dur + 1.0];
-  const whole = [ok[1], ok[1] + C.whole.dur + 0.6], msg = [whole[1], whole[1] + 0.7];
-  return { fail, freeze, grid, feed, code, back, ok, whole, msg, end: msg[1] + 1.6 };   // it stops on the closing line
+  const fail = [0, C.fail.dur], freeze = [fail[1], fail[1] + 1.0];
+  const grid = [freeze[1], freeze[1] + C.grid.dur + 0.5];
+  const feed = [grid[1], grid[1] + 0.6], code = [feed[1] - 0.2, feed[1] + 3.4];
+  const back = [code[1], code[1] + 0.8], ok = [back[1], back[1] + C.ok.dur + 0.7];
+  const whole = [ok[1], ok[1] + C.whole.dur + 0.4], msg = [whole[1], whole[1] + 0.6];
+  return { fail, freeze, grid, feed, code, back, ok, whole, msg, end: msg[1] + 1.2 };   // it stops on the closing line
 })();
 // The clip each part of the clock plays, with its start. One at a time.
 const PLAYS = [['fail', T.fail[0]], ['grid', T.grid[0]], ['ok', T.ok[0]], ['whole', T.whole[0]]];
@@ -312,7 +312,8 @@ export function startLearn() {
   if (!root) return;
   const L2 = mountLearn(root);
   const btn = document.querySelector('#learn-play');
-  const S = { t: reduced ? T.ok[0] + C.ok.event + 0.4 : 0, playing: !reduced, visible: false, last: 0, held: 0 };
+  const REST = reduced ? T.ok[0] + C.ok.event + 0.4 : 0;   // the moment shown before it plays
+  const S = { t: REST, playing: false, started: false, visible: false, last: 0, held: 0 };
   const lt = new URLSearchParams(location.search).get('lt'); // ?lt=12.5 shows that moment, paused
   if (lt !== null) { S.t = clamp(Number(lt) || 0, 0, T.end); S.playing = false; }
   const paint = () => {
@@ -320,9 +321,17 @@ export function startLearn() {
     window.__ch2Progress = S.t / T.end;
     window.__ch2Duration = T.end;
   };
-  btn.addEventListener('click', () => { if (S.t >= T.end) restart(); else { S.playing = !S.playing; paint(); } });
-  const restart = () => { L2.rewind(); S.t = 0; S.held = 0; S.playing = true; paint(); };
-  window.__ch2Restart = restart;   // the page's story arrives here (js/replay.js)
+  btn.addEventListener('click', () => {
+    if (S.t >= T.end) { restart(); return; }
+    S.playing = !S.playing;
+    if (S.playing && !S.started) { S.started = true; window.__wrapReset?.(); }
+    paint();
+  });
+  // The page's story (js/replay.js) starts it, rolls it back, or shows it finished; it never starts on sight.
+  const restart = () => { L2.rewind(); S.t = 0; S.held = 0; S.playing = true; S.started = true; window.__wrapReset?.(); paint(); };
+  const reset = () => { L2.rewind(); S.t = REST; S.held = 0; S.playing = false; S.started = false; paint(); };
+  const finish = () => { S.t = T.end; S.held = 0; S.playing = false; S.started = true; paint(); };
+  Object.assign(window, { __ch2Restart: restart, __ch2Reset: reset, __ch2Finish: finish, __ch2Idle: () => !S.started });
   document.querySelector('#learn-again').addEventListener('click', restart);
   new IntersectionObserver((es) => es.forEach((x) => { S.visible = x.isIntersecting; }), { threshold: 0.25 }).observe(root);
   document.addEventListener('visibilitychange', () => { if (document.hidden) L2.pauseAll(); });

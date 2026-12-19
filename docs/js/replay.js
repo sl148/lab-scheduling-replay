@@ -53,7 +53,7 @@ async function start() {
 // Plays the overview, then starts planning (unless something else was chosen meanwhile).
 async function playIntro(quick, reset = true) {
   const g = ++S.gen;
-  S.ch2Auto = false; S.wrapAuto = false;
+  window.__ch2Reset?.(); window.__wrapReset?.();   // the later parts roll back
   if (!quick) { S.landed = false; chapFromScroll(); document.body.classList.add('intro-only'); }
   if (reset) {
     hideResults(); S.plan.running = false; S.plan.tp = 0; S.plan.r = 0; S.plan.frozen = false;
@@ -69,14 +69,23 @@ async function playIntro(quick, reset = true) {
 }
 
 // Jump to a part (from the chapter bar, Skip or Replay).
+// The parts after the one chosen roll back and play again in turn; the parts before it are shown finished, so nothing
+// scrolls back up while a later part plays.
 function jump(seg) {
   if (seg === 'intro') { playIntro(reduced); return; }
   document.body.classList.remove('intro-only');
   const go = (el) => el.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
-  if (seg === 'ch2') { go($('#ch2')); window.__ch2Restart?.(); return; }
-  if (seg === 'wrap') { go($('#wrap')); window.__wrapRestart?.(); return; }
   S.gen++; intro(true, S.gen); S.introDone = true; S.plan.frozen = false;
-  if (seg === 'plan') { hideResults(); S.ch2Auto = false; S.wrapAuto = false; S.plan.tp = 0; S.plan.r = 0; S.plan.running = true; go($('#ch1')); }
+  if (seg === 'ch2' || seg === 'wrap') {
+    if (!S.decided) { S.plan.tp = S.plan.end; finishPlanning(false); }
+    S.plan.running = false;
+    if (S.replay.shown) { S.replay.t = S.replay.max; setPlaying(false); }
+    if (seg === 'ch2') { window.__wrapReset?.(); go($('#ch2')); window.__ch2Restart?.(); }
+    else { window.__ch2Finish?.(); go($('#wrap')); window.__wrapRestart?.(); }
+    return;
+  }
+  window.__ch2Reset?.(); window.__wrapReset?.();
+  if (seg === 'plan') { hideResults(); S.plan.tp = 0; S.plan.r = 0; S.plan.running = true; go($('#ch1')); }
   else if (S.replay.shown) { S.replay.t = 0; setPlaying(true); go($('#results')); }
   else { S.plan.tp = S.plan.end; finishPlanning(true); }
 }
@@ -457,30 +466,28 @@ function showResults(scroll) {
   if (scroll && !reduced) $('#results').scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
-// The lab replay has ended on its own: after a moment, chapter 2 takes over and plays from its start. Once per run of
-// the story (the intro or a new planning run starts it again); a jump meanwhile cancels it.
+// The lab replay has ended on its own: after a moment, chapter 2 takes over and plays from its start, unless it has
+// been started already (a jump rolls it back); a jump meanwhile cancels the hand-off.
 function toChapter2() {
-  if (reduced || S.ch2Auto) return;
-  S.ch2Auto = true;
+  if (reduced || window.__ch2Idle?.() === false) return;
   const g = S.gen;
   setTimeout(() => {
-    if (g !== S.gen) return;
+    if (g !== S.gen || window.__ch2Idle?.() === false) return;
     $('#ch2').scrollIntoView({ behavior: 'smooth', block: 'start' });
     window.__ch2Restart?.();
-  }, 1800);
+  }, 1200);
 }
 
-// Chapter 2 has ended on its own (js/learn.js): after its closing line, the takeaways take over. Once per run of the
-// story; a jump meanwhile cancels it.
+// Chapter 2 has ended on its own (js/learn.js): after its closing line, the takeaways take over, unless they have been
+// started already; a jump meanwhile cancels the hand-off.
 window.__ch2End = () => {
-  if (reduced || S.wrapAuto) return;
-  S.wrapAuto = true;
+  if (reduced || window.__wrapIdle?.() === false) return;
   const g = S.gen;
   setTimeout(() => {
-    if (g !== S.gen) return;
+    if (g !== S.gen || window.__wrapIdle?.() === false) return;
     $('#wrap').scrollIntoView({ behavior: 'smooth', block: 'start' });
     window.__wrapRestart?.();
-  }, 1800);
+  }, 1200);
 };
 
 function setPlaying(on) {
