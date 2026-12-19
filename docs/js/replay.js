@@ -53,7 +53,7 @@ async function start() {
 // Plays the overview, then starts planning (unless something else was chosen meanwhile).
 async function playIntro(quick, reset = true) {
   const g = ++S.gen;
-  S.ch2Auto = false;
+  S.ch2Auto = false; S.wrapAuto = false;
   if (!quick) { S.landed = false; chapFromScroll(); document.body.classList.add('intro-only'); }
   if (reset) {
     hideResults(); S.plan.running = false; S.plan.tp = 0; S.plan.r = 0; S.plan.frozen = false;
@@ -73,26 +73,29 @@ function jump(seg) {
   if (seg === 'intro') { playIntro(reduced); return; }
   document.body.classList.remove('intro-only');
   const go = (el) => el.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
-  if (seg === 'ch2') { go($('#ch2')); return; }
+  if (seg === 'ch2') { go($('#ch2')); window.__ch2Restart?.(); return; }
+  if (seg === 'wrap') { go($('#wrap')); window.__wrapRestart?.(); return; }
   S.gen++; intro(true, S.gen); S.introDone = true; S.plan.frozen = false;
-  if (seg === 'plan') { hideResults(); S.ch2Auto = false; S.plan.tp = 0; S.plan.r = 0; S.plan.running = true; go($('#ch1')); }
+  if (seg === 'plan') { hideResults(); S.ch2Auto = false; S.wrapAuto = false; S.plan.tp = 0; S.plan.r = 0; S.plan.running = true; go($('#ch1')); }
   else if (S.replay.shown) { S.replay.t = 0; setPlaying(true); go($('#results')); }
   else { S.plan.tp = S.plan.end; finishPlanning(true); }
 }
 
-// The chapter bar: Overview | 1 Planning (race, lab replay) | 2 + Execution (coming next), sized by real seconds.
+// The chapter bar: Overview | 1 Planning (race, lab replay) | 2 + Execution | 3 Takeaways, sized by real seconds.
 function drawBar(now) {
   const R = S.replay;
-  const dur = { intro: S.introMs / 1000, plan: unlapse(S.plan.end || LIMIT) + HOLD / 1000, lab: 6, ch2: window.__ch2Duration || 45 };
+  const dur = { intro: S.introMs / 1000, plan: unlapse(S.plan.end || LIMIT) + HOLD / 1000, lab: 6, ch2: window.__ch2Duration || 45,
+    wrap: window.__wrapDuration || 6 };
   const held = S.verdictT0 ? Math.min(HOLD, now - S.verdictT0) / 1000 : 0;
   const frac = {
     intro: S.introQuick ? 1 : Math.min(1, (now - S.introT0) / S.introMs),
     plan: R.shown ? 1 : Math.min(1, (unlapse(S.plan.tp) + held) / dur.plan),
     lab: R.shown ? R.t / R.max : 0,
     ch2: window.__ch2Progress || 0,
+    wrap: window.__wrapProgress || 0,
   };
-  const total = dur.intro + dur.plan + dur.lab + dur.ch2;
-  const grow = [dur.intro, dur.plan + dur.lab, dur.ch2];
+  const total = dur.intro + dur.plan + dur.lab + dur.ch2 + dur.wrap;
+  const grow = [dur.intro, dur.plan + dur.lab, dur.ch2, dur.wrap];
   document.querySelectorAll('.chap').forEach((c, i) => { c.style.flexGrow = String(grow[i]); });
   let done = 0;
   for (const b of document.querySelectorAll('.seg')) {
@@ -122,7 +125,7 @@ function tween(ms, from, to, apply) {
 // follow its centre, and a return arrow appears between the two boxes.
 const FOCUS = {
   1: { w: 190, c: 360, tw: 150, tag: 'Focus 1 · now', nb: 'Must be', rest: 'fast · scalable · flexible' },
-  2: { w: 435, c: 482.5, tw: 160, tag: 'Focus 2 · next', nb: 'Re-plan', rest: 'while the lab runs' },
+  2: { w: 435, c: 482.5, tw: 160, tag: 'Focus 2 · next', nb: 'Improve', rest: 'execution through simulation' },
 };
 function setFocus(n, instant) {
   const svg = $('#pipe'), f = FOCUS[n], prev = S.focusGeo || { w: 190, c: 360, tw: 150 };
@@ -156,7 +159,7 @@ function setFocus(n, instant) {
 function chapFromScroll() {
   const y = innerHeight * 0.5, top = (id) => $(id).getBoundingClientRect().top;
   const atEnd = innerHeight + scrollY >= document.documentElement.scrollHeight - 4;
-  const st = !S.landed ? 0 : atEnd || top('#ch2') < y ? 2 : top('#ch1') < y ? 1 : 0;
+  const st = !S.landed ? 0 : atEnd || top('#wrap') < y ? 3 : top('#ch2') < y ? 2 : top('#ch1') < y ? 1 : 0;
   document.querySelectorAll('.chap').forEach((c, i) => c.classList.toggle('cur', i === st));
 }
 
@@ -466,6 +469,19 @@ function toChapter2() {
     window.__ch2Restart?.();
   }, 1800);
 }
+
+// Chapter 2 has ended on its own (js/learn.js): after its closing line, the takeaways take over. Once per run of the
+// story; a jump meanwhile cancels it.
+window.__ch2End = () => {
+  if (reduced || S.wrapAuto) return;
+  S.wrapAuto = true;
+  const g = S.gen;
+  setTimeout(() => {
+    if (g !== S.gen) return;
+    $('#wrap').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    window.__wrapRestart?.();
+  }, 1800);
+};
 
 function setPlaying(on) {
   const R = S.replay;

@@ -4,87 +4,87 @@ export default {
  "fail": {
   "src": "media/ch2/fail.mp4",
   "poster": "media/ch2/fail.jpg",
-  "dur": 5.42,
-  "event": 4.5,
-  "speed": 2.4,
+  "dur": 4.06,
+  "event": 3.38,
+  "speed": 3.2,
   "seed": 63003,
   "exit": "failed"
  },
  "ok": {
   "src": "media/ch2/ok.mp4",
   "poster": "media/ch2/ok.jpg",
-  "dur": 4.07,
-  "event": 3.32,
-  "speed": 2.4,
+  "dur": 3.05,
+  "event": 2.49,
+  "speed": 3.2,
   "seed": 63004,
   "exit": "hung"
  },
  "grid": {
   "src": "media/ch2/grid.mp4",
   "poster": "media/ch2/grid.jpg",
-  "dur": 4.31,
-  "speed": 3.0,
+  "dur": 3.23,
+  "speed": 4.0,
   "tiles": [
    {
     "ok": false,
-    "at": 3.04,
-    "dur": 3.37,
+    "at": 2.28,
+    "dur": 2.53,
     "seed": 63000,
     "exit": "hung"
    },
    {
     "ok": true,
-    "at": 3.17,
-    "dur": 3.51,
+    "at": 2.38,
+    "dur": 2.63,
     "seed": 63012,
     "exit": "hung"
    },
    {
     "ok": false,
-    "at": 3.13,
-    "dur": 3.47,
+    "at": 2.35,
+    "dur": 2.6,
     "seed": 63002,
     "exit": "hung"
    },
    {
     "ok": true,
-    "at": 3.16,
-    "dur": 3.49,
+    "at": 2.37,
+    "dur": 2.62,
     "seed": 63007,
     "exit": "hung"
    },
    {
     "ok": false,
-    "at": 2.85,
-    "dur": 3.19,
+    "at": 2.14,
+    "dur": 2.39,
     "seed": 63005,
     "exit": "hung"
    },
    {
     "ok": true,
-    "at": 3.12,
-    "dur": 3.45,
+    "at": 2.34,
+    "dur": 2.59,
     "seed": 63014,
     "exit": "hung"
    },
    {
     "ok": true,
-    "at": 3.68,
-    "dur": 4.01,
+    "at": 2.76,
+    "dur": 3.01,
     "seed": 63010,
     "exit": "hung"
    },
    {
     "ok": false,
-    "at": 3.97,
-    "dur": 4.31,
+    "at": 2.98,
+    "dur": 3.23,
     "seed": 63008,
     "exit": "hung"
    },
    {
     "ok": true,
-    "at": 3.27,
-    "dur": 3.6,
+    "at": 2.45,
+    "dur": 2.7,
     "seed": 63009,
     "exit": "hung"
    }
@@ -93,8 +93,8 @@ export default {
  "whole": {
   "src": "media/ch2/whole.mp4",
   "poster": "media/ch2/whole.jpg",
-  "dur": 8.73,
-  "speed": 6.0,
+  "dur": 4.37,
+  "speed": 12.0,
   "span": 52.4,
   "placed": 6,
   "total": 6,

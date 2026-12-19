@@ -100,3 +100,7 @@
 .ldraw .gtext.start { text-anchor: start; }
 .ldraw .gcur { stroke: var(--text-primary); stroke-width: 1.5; stroke-dasharray: 3 3; }
 @media (max-width: 760px) { .ldraw .gtext { font-size: 17px; } .ldraw .glabel { font-size: 18px; } }
+.lfinal { position: absolute; inset: 0; z-index: 4; display: grid; place-items: center; padding: 16px; border-radius: 10px; opacity: 0; pointer-events: none;
+  background: color-mix(in srgb, var(--surface-1) 80%, transparent); backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px); }
+.lfinal div { max-width: 24ch; text-align: center; text-wrap: balance; font: 700 clamp(22px, 3.2vw, 38px)/1.2 var(--display); color: var(--text-primary); letter-spacing: -0.01em; }
+.lfinal em { font-style: normal; color: var(--ours); }

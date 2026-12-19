@@ -1,0 +1,15 @@
+/* takeaways (js/wrap.js): the intro's loop (site.css .pipe), every part fading in, two takeaway pills */
+.wrap-card { padding: 22px 18px 14px; }
+.pipe.wrap-loop .arrow { opacity: 0; transition: opacity 0.45s, stroke 0.45s; }
+.pipe.wrap-loop .arrow.on { opacity: 1; }
+.pipe.wrap-loop.focus .box.on:not(.lit), .pipe.wrap-loop.focus .arrow.on:not(.lit), .pipe.wrap-loop.focus .loop-label { opacity: 0.55; }
+.pipe.wrap-loop .back { opacity: 0; }
+.pipe.wrap-loop.f2 .back { opacity: 1; }
+.pipe.wrap-loop .take { opacity: 0; transform: translateY(8px); transform-box: fill-box; transition: opacity 0.5s, transform 0.5s; }
+.pipe.wrap-loop .take.on { opacity: 1; transform: none; }
+.pipe.wrap-loop .take rect { fill: color-mix(in srgb, var(--ours) 12%, var(--surface-1)); stroke: var(--ours); stroke-width: 2; }
+.pipe.wrap-loop .take-tick { stroke: var(--ours); stroke-width: 2; }
+.pipe.wrap-loop .take text { font: 600 16px var(--display); fill: var(--text-primary); text-anchor: middle; }
+.pipe.wrap-loop .take text.t2 { font: 14px var(--font); fill: var(--text-secondary); }
+.pipe.wrap-loop .take .nb { font-weight: 700; }
+@media (prefers-reduced-motion: reduce) { .pipe.wrap-loop * { transition: none !important; } }
