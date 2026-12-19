@@ -53,6 +53,7 @@ async function start() {
 // Plays the overview, then starts planning (unless something else was chosen meanwhile).
 async function playIntro(quick, reset = true) {
   const g = ++S.gen;
+  S.ch2Auto = false;
   if (!quick) { S.landed = false; chapFromScroll(); document.body.classList.add('intro-only'); }
   if (reset) {
     hideResults(); S.plan.running = false; S.plan.tp = 0; S.plan.r = 0; S.plan.frozen = false;
@@ -74,7 +75,7 @@ function jump(seg) {
   const go = (el) => el.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
   if (seg === 'ch2') { go($('#ch2')); return; }
   S.gen++; intro(true, S.gen); S.introDone = true; S.plan.frozen = false;
-  if (seg === 'plan') { hideResults(); S.plan.tp = 0; S.plan.r = 0; S.plan.running = true; go($('#ch1')); }
+  if (seg === 'plan') { hideResults(); S.ch2Auto = false; S.plan.tp = 0; S.plan.r = 0; S.plan.running = true; go($('#ch1')); }
   else if (S.replay.shown) { S.replay.t = 0; setPlaying(true); go($('#results')); }
   else { S.plan.tp = S.plan.end; finishPlanning(true); }
 }
@@ -453,6 +454,19 @@ function showResults(scroll) {
   if (scroll && !reduced) $('#results').scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
+// The lab replay has ended on its own: after a moment, chapter 2 takes over and plays from its start. Once per run of
+// the story (the intro or a new planning run starts it again); a jump meanwhile cancels it.
+function toChapter2() {
+  if (reduced || S.ch2Auto) return;
+  S.ch2Auto = true;
+  const g = S.gen;
+  setTimeout(() => {
+    if (g !== S.gen) return;
+    $('#ch2').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    window.__ch2Restart?.();
+  }, 1800);
+}
+
 function setPlaying(on) {
   const R = S.replay;
   if (on && R.t >= R.max) R.t = 0;
@@ -494,7 +508,7 @@ function frame(now) {
   if (R.shown) {
     if (R.playing) {
       R.t = Math.min(R.max, R.t + dt * R.speed * 60);
-      if (R.t >= R.max) setPlaying(false);
+      if (R.t >= R.max) { setPlaying(false); toChapter2(); }
     }
     $('#clock').textContent = hm(R.t);
     const scrub = $('#scrub');

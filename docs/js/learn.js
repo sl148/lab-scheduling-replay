@@ -1,6 +1,6 @@
-// Chapter 2, planning + execution: a hang fails in the lab, the scene freezes, simulation runs the same skill on many
-// varied scenes, a VLM reads the runs and rewrites the skill, the lab retries and succeeds; then both arms run a whole
-// job. The clips are real MuJoCo simulation runs (js/learn-clips.js); the rewrite between them is drawn, an illustration.
+// Chapter 2, planning + execution: a hang fails, the scene freezes and is sent to simulation, the same skill runs on
+// many varied scenes, Gemini reads the runs and rewrites the skill, the retry succeeds; then both arms run a whole job.
+// The clips are MuJoCo simulation runs (js/learn-clips.js); the rewrite between them is drawn, an illustration.
 // Everything follows one clock (t, seconds), so any moment can be shown by setting t (?lt=12.5 shows it, paused).
 
 import C from './learn-clips.js';
@@ -79,6 +79,7 @@ function caption(parent, name) {
     b.textContent = name2;
     s.textContent = note ? ` · ${note}` : '';
     c.classList.toggle('cur', !!cur);
+    c.hidden = !n && !name2;
   };
 }
 
@@ -97,16 +98,17 @@ function arrow(parent, label, dir) {
   return a;
 }
 
-// Show second `want` of a clip: playing while the clock moves through it, else held on that frame.
-function drive(v, want, active, moving) {
+// Show second `want` of a clip: playing while the clock moves through it (the clock then follows the clip, see
+// follow), else held on that frame. A clip at its end is held there, never restarted.
+function drive(v, want, active, moving, dur) {
   if (v.readyState < 1) return;
-  const tgt = clamp(want, 0, Math.max(0, v.duration - 0.05));
-  if (active && moving && !v.noPlay) {
+  const end = Math.max(0, Math.min(v.duration, dur) - 0.05), tgt = clamp(want, 0, end);
+  if (active && moving && !v.noPlay && tgt < end) {
     if (v.paused) {
-      if (Math.abs(v.currentTime - tgt) > 0.1) v.currentTime = tgt;
+      if (Math.abs(v.currentTime - tgt) > 0.15) v.currentTime = tgt;
       const p = v.play();
       if (p) p.catch(() => { v.noPlay = true; });
-    } else if (Math.abs(v.currentTime - tgt) > 0.3) v.currentTime = tgt;
+    } else if (Math.abs(v.currentTime - tgt) > 1.0) v.currentTime = tgt;   // a jump, such as Replay
   } else {
     if (!v.paused) v.pause();
     if (!v.seeking && Math.abs(v.currentTime - tgt) > (moving ? 0.12 : 0.04)) v.currentTime = tgt;
@@ -121,8 +123,8 @@ export function mountLearn(root) {
   const vids = {};
   for (const k of ['fail', 'ok', 'whole']) vids[k] = clip(C[k], lMedia);
   const frost = div('lfrost', lMedia);
-  div('', frost, '❄ Paused · sent to simulation');
-  const lCap = caption(lMedia, 'Fails in the lab');
+  div('', frost, '❄ Paused');
+  const lCap = caption(lMedia, 'Hang fails');
   const badge = div('lbadge', lMedia);
 
   // ---------- between them: the two hand-offs ----------
@@ -131,7 +133,6 @@ export function mountLearn(root) {
 
   // ---------- right: simulation, one frame ----------
   const rMedia = div('lmedia sim', root);
-  const idle = div('lidle', rMedia, 'Waiting for a failure');
   vids.grid = clip(C.grid, rMedia);
   const tiles = div('ltiles', rMedia);
   const tileEls = C.grid.tiles.map(() => {
@@ -150,11 +151,9 @@ export function mountLearn(root) {
   const star = el('path', { class: 'gemini', fill: 'url(#gemini-grad)',   // the Gemini sparkle: four points, curved sides
     d: 'M0 -33 C2.6 -12 12 -2.6 33 0 C12 2.6 2.6 12 0 33 C-2.6 12 -12 2.6 -33 0 C-12 -2.6 -2.6 -12 0 -33 Z' }, vlm);
   el('text', { class: 'vname', y: 72 }, vlm).textContent = 'Gemini';
-  const vcap = el('text', { class: 'vcap', y: 93 }, vlm);
   const code = el('g', { class: 'code', transform: 'translate(176 50)' }, cv);
   el('rect', { class: 'cbg', x: 0, y: 0, width: 450, height: 294, rx: 12 }, code);
   const cTitle = el('text', { class: 'ctitle', x: 16, y: 26 }, code);
-  el('text', { class: 'cnote', x: 434, y: 26 }, code).textContent = 'illustration';
   const lines = CODE.map(([k, txt]) => {
     const g = el('g', { class: `cl ${k === '-' ? 'del' : k === '+' ? 'add' : ''}` }, code);
     const bg = el('rect', { class: 'lbg', x: 6, y: -14, width: 438, height: 20, rx: 3 }, g);
@@ -182,7 +181,6 @@ export function mountLearn(root) {
     el('line', { class: 'gtick', x1: gx(s), x2: gx(s), y1: 200, y2: 206 }, gv);
     el('text', { class: 'gtext', x: gx(s), y: 222 }, gv).textContent = `${s} s`;
   }
-  el('text', { class: 'gtext end', x: gx(J.span), y: 244 }, gv).textContent = 'simulated time';
   const lg = el('g', { transform: 'translate(92 290)' }, gv);
   [...KINDS, ['bad', 'failed step']].forEach(([k, name], i) => {
     const g = el('g', { transform: `translate(${i * 138} 0)` }, lg);
@@ -191,22 +189,21 @@ export function mountLearn(root) {
   });
   const gcur = el('line', { class: 'gcur', y1: 68, y2: 200 }, gv);
 
-  const rCap = caption(rMedia, 'Simulation');
-  const tally = div('ltally', rMedia);
+  const rCap = caption(rMedia, '');
 
   // ---------- one moment ----------
   function render(t, moving) {
-    for (const [k, a] of PLAYS) drive(vids[k], t - a, t >= a && t < a + C[k].dur, moving);
+    for (const [k, a] of PLAYS) drive(vids[k], t - a, t >= a && t < a + C[k].dur, moving, C[k].dur);
     const shown = t < T.ok[0] ? 'fail' : t < T.whole[0] ? 'ok' : 'whole';
     for (const k of ['fail', 'ok', 'whole']) vids[k].classList.toggle('on', k === shown);
 
     // left frame: the failed hang, frozen while simulation works, the retry, the whole job
-    if (shown === 'fail') lCap(1, 'Fails in the lab', t < T.freeze[0] ? 'skill: hang v1' : 'paused', t < T.freeze[0]);
-    else if (shown === 'ok') lCap(4, 'Succeeds in the lab', 'skill: hang v2', true);
-    else lCap(5, 'The whole job', `both arms · ×${J.speed}`, true);
+    if (shown === 'fail') lCap(1, 'Hang fails', '', t < T.freeze[0]);
+    else if (shown === 'ok') lCap(4, 'Hang succeeds', '', true);
+    else lCap(5, 'Whole job', '', true);
     const failShown = t >= C.fail.event && t < T.ok[0], okShown = t >= T.ok[0] + C.ok.event && t < T.whole[0];
     badge.className = `lbadge ${okShown ? 'ok' : 'bad'}${failShown || okShown ? ' on' : ''}`;
-    badge.textContent = okShown ? '✓ Hung' : '✕ Hang failed';
+    badge.textContent = okShown ? '✓' : '✕';
     const fo = t >= T.freeze[0] && t < T.back[1] ? Math.min(seg(t, T.freeze[0], T.freeze[0] + 0.5), 1 - seg(t, T.back[1] - 0.3, T.back[1])) : 0;
     frost.style.opacity = String(fo);
     vids.fail.style.filter = fo > 0.02 ? `grayscale(${fo.toFixed(2)}) brightness(${(1 - 0.25 * fo).toFixed(2)})` : '';
@@ -214,17 +211,14 @@ export function mountLearn(root) {
     toSim.className = `larrow right${t >= T.freeze[0] && t < T.grid[0] + 0.8 ? ' on' : t >= T.grid[0] + 0.8 ? ' done' : ''}`;
     toLab.className = `larrow left${t >= T.back[0] && t < T.ok[0] + 0.8 ? ' on' : t >= T.ok[0] + 0.8 ? ' done' : ''}`;
 
-    // right panel: idle, the varied scenes, the rewrite, the whole job's steps
-    idle.style.opacity = t < T.grid[0] - 0.1 ? '1' : '0';
+    // right frame: the varied scenes, the rewrite, the whole job's steps
     const gOn = t >= T.grid[0] - 0.1 && t < T.code[0] + 0.6;
     const go = gOn ? (1 - 0.7 * seg(t, T.feed[0] - 0.2, T.feed[0] + 0.3)) * (1 - seg(t, T.code[0], T.code[0] + 0.6)) : 0;
     vids.grid.style.opacity = String(go);
     tiles.style.opacity = String(go);
-    const gt = t - T.grid[0], n = C.grid.tiles.length;
-    let runs = 0, hung = 0;
+    const gt = t - T.grid[0];
     C.grid.tiles.forEach((tl, i) => {
       const done = gt >= tl.at;
-      if (done) { runs++; if (tl.ok) hung++; }
       tileEls[i].className = `ltile${done ? (tl.ok ? ' ok' : ' bad') : ''}`;
       tileEls[i].firstChild.textContent = done ? (tl.ok ? '✓' : '✕') : '';
       const pf = seg(t, T.feed[0] + i * 0.05, T.feed[0] + i * 0.05 + 0.6), sp = sparks[i];
@@ -236,11 +230,11 @@ export function mountLearn(root) {
         sp.className = `lspark ${tl.ok ? 'ok' : 'bad'}`;
       }
     });
-    if (t >= T.whole[0]) rCap(5, "Each arm's steps", 'as run', true);
-    else if (t < T.freeze[0]) rCap(0, 'Simulation', '', false);
-    else if (t < T.feed[0]) rCap(2, 'Many variations', `${n} scenes, the same skill · ×${C.grid.speed}`, true);
-    else if (t < T.back[0]) rCap(3, 'The VLM fixes the skill', `from ${n} runs`, true);
-    else rCap(3, 'The VLM fixes the skill', 'hang v2 sent to the lab', false);
+    if (t >= T.whole[0]) rCap(5, 'Steps per arm', '', true);
+    else if (t < T.freeze[0]) rCap(0, '', '', false);
+    else if (t < T.feed[0]) rCap(2, 'Variations', '', true);
+    else if (t < T.back[0]) rCap(3, 'Skill rewrite', '', true);
+    else rCap(3, 'Skill rewrite', '', false);
 
     // VLM and code
     const vOn = seg(t, T.feed[0] - 0.2, T.feed[0] + 0.3) * (1 - seg(t, T.whole[0], T.whole[0] + 0.4));
@@ -251,7 +245,6 @@ export function mountLearn(root) {
     ring.setAttribute('transform', `rotate(${spinning ? ((t - T.feed[0]) * 220).toFixed(1) : 0})`);
     star.setAttribute('transform', `scale(${spinning ? (1 + 0.06 * Math.sin((t - T.feed[0]) * 6)).toFixed(3) : 1})`);
     vlm.setAttribute('class', `vlm ${spinning ? 'busy' : ''}`);
-    vcap.textContent = t < T.code[0] + 0.3 ? `reads ${n} runs` : spinning ? 'rewriting hang()' : 'hang v2';
     const edits = lines.filter((l) => l.k !== ' ');
     const e0 = T.code[0] + 0.7, per = (T.code[1] - 0.9 - e0) / edits.length;
     let y = 56;
@@ -278,15 +271,10 @@ export function mountLearn(root) {
     // the whole job's steps
     const sNow = clamp((t - T.whole[0]) * J.speed, 0, J.span);
     gv.style.opacity = String(seg(t, T.whole[0], T.whole[0] + 0.5));
-    let placed = 0;
     bars.forEach(({ st, r }) => {
       r.setAttribute('width', Math.max(0, gx(clamp(sNow, st.t0, st.t1)) - gx(st.t0)).toFixed(1));
-      if (st.ok && st.kind !== 'pick' && st.kind !== 'other' && sNow >= st.t1) placed++;
     });
     gcur.setAttribute('x1', gx(sNow)); gcur.setAttribute('x2', gx(sNow));
-    const tallyOn = (t >= T.grid[0] && t < T.back[1]) || t >= T.whole[0];
-    tally.style.opacity = tallyOn ? '1' : '0';
-    tally.textContent = t >= T.whole[0] ? `${Math.min(placed, J.placed)} of ${J.total} placed` : `${runs} ${runs === 1 ? 'run' : 'runs'} · ${hung} hung`;
   }
 
   // The clock waits while the clip it needs is still loading (at most a few seconds, see startLearn).
@@ -294,9 +282,21 @@ export function mountLearn(root) {
     const p = PLAYS.find(([k, a]) => t >= a && t < a + C[k].dur);
     return !!p && vids[p[0]].readyState < 3 && !vids[p[0]].noPlay;
   }
+  // While a clip plays, the clock is the clip's own: the labels, marks and chart never run ahead of a slow video.
+  // A clip that plays but stops advancing for 2.5 s lets the clock go on without it (it is then shown by seeking).
+  function follow(t, now) {
+    const p = PLAYS.find(([k, a]) => t >= a && t < a + C[k].dur);
+    if (!p) return null;
+    const v = vids[p[0]];
+    if (v.noPlay || v.paused || v.seeking || v.readyState < 2) return null;
+    if (v.currentTime !== v.lastT) { v.lastT = v.currentTime; v.lastAt = now; }
+    else if (now - (v.lastAt ?? now) > 2500) { v.noPlay = true; return null; }
+    return p[1] + v.currentTime;
+  }
   const pauseAll = () => Object.values(vids).forEach((v) => v.pause());
+  const rewind = () => Object.values(vids).forEach((v) => { v.pause(); v.lastAt = undefined; if (v.readyState >= 1) v.currentTime = 0; });
 
-  return { render, waiting, pauseAll, T };
+  return { render, waiting, follow, pauseAll, rewind, T };
 }
 
 // ---------- page wiring: autoplay while on screen, play/pause, replay ----------
@@ -314,7 +314,9 @@ export function startLearn() {
     window.__ch2Duration = T.end;
   };
   btn.addEventListener('click', () => { S.playing = !S.playing; paint(); });
-  document.querySelector('#learn-again').addEventListener('click', () => { S.t = 0; S.held = 0; S.playing = true; paint(); });
+  const restart = () => { L2.rewind(); S.t = 0; S.held = 0; S.playing = true; paint(); };
+  window.__ch2Restart = restart;   // the page's story arrives here (js/replay.js)
+  document.querySelector('#learn-again').addEventListener('click', restart);
   new IntersectionObserver((es) => es.forEach((x) => { S.visible = x.isIntersecting; }), { threshold: 0.25 }).observe(root);
   document.addEventListener('visibilitychange', () => { if (document.hidden) L2.pauseAll(); });
   const frame = (now) => {
@@ -322,13 +324,14 @@ export function startLearn() {
     S.last = now;
     const moving = S.playing && S.visible && !document.hidden;
     if (moving) {
-      const wait = L2.waiting(S.t);
-      if (wait && S.held < 3) S.held += dt;
+      const f = L2.follow(S.t, now), wait = f === null && L2.waiting(S.t);
+      if (f !== null) { S.t = f; S.held = 0; }
+      else if (wait && S.held < 3) S.held += dt;
       else {
         if (!wait) S.held = 0;
         S.t += dt;
-        if (S.t >= T.end) S.t = 0;
       }
+      if (S.t >= T.end) { S.t = 0; L2.rewind(); }
     }
     L2.render(S.t, moving);
     paint();
