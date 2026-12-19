@@ -43,6 +43,8 @@ async function start() {
   $('#restart').addEventListener('click', () => { S.replay.t = 0; setPlaying(true); });
   $('#scrub').addEventListener('input', (e) => { S.replay.t = Number(e.target.value); });
   new ResizeObserver(() => { if (S.lab) { buildPlot(); drawPlot(S.plan.tp); if (S.replay.shown) drawCharts(); } }).observe($('#plot'));
+  // the two 3D lab views draw only while on screen (off screen they kept the GPU busy and made chapter 2's clips stutter)
+  new IntersectionObserver((es) => es.forEach((x) => { S.resultsOnScreen = x.isIntersecting; }), { rootMargin: '120px' }).observe($('#results'));
   const quick = reduced || params.has('t') || params.has('p') || params.has('nointro');
   if (quick) document.body.classList.remove('intro-only');
   await show(id, vs);
@@ -537,7 +539,7 @@ function frame(now) {
     const scrub = $('#scrub');
     if (document.activeElement !== scrub) scrub.value = String(R.t);
     for (const { view, tl, panel } of R.views) {
-      view.update(Math.min(R.t, tl.makespan));
+      if (S.resultsOnScreen !== false) view.update(Math.min(R.t, tl.makespan));
       const n = tl.doneCount(R.t), total = S.lab.plates;
       panel.querySelector('.count').textContent = `${n} of ${total} plates done`;
       panel.querySelector('.progress > div').style.width = (100 * Math.min(1, R.t / tl.makespan)) + '%';

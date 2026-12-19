@@ -34,8 +34,8 @@ export function startWrap() {
     window.__wrapProgress = S.started ? t / END : 0;
   };
   window.__wrapDuration = END;
-  window.__wrapRestart = () => { S.t = rest; S.started = true; S.playing = !reduced; };
-  window.__wrapReset = () => { S.t = rest; S.started = reduced; S.playing = false; };
+  window.__wrapRestart = () => { S.t = rest; S.started = true; S.playing = !reduced; apply(S.t); };
+  window.__wrapReset = () => { S.t = rest; S.started = reduced; S.playing = false; apply(S.t); };
   window.__wrapIdle = () => !S.started;
   new IntersectionObserver((es) => es.forEach((x) => { S.visible = x.isIntersecting; }), { threshold: 0.35 }).observe(svg);
   const frame = (now) => {
@@ -45,7 +45,7 @@ export function startWrap() {
       S.t = Math.min(END, S.t + dt);
       if (S.t >= END) S.playing = false;
     }
-    apply(S.t);
+    if (S.visible) apply(S.t);   // off screen it holds still
     requestAnimationFrame(frame);
   };
   apply(S.t);

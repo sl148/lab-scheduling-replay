@@ -328,9 +328,9 @@ export function startLearn() {
     paint();
   });
   // The page's story (js/replay.js) starts it, rolls it back, or shows it finished; it never starts on sight.
-  const restart = () => { L2.rewind(); S.t = 0; S.held = 0; S.playing = true; S.started = true; window.__wrapReset?.(); paint(); };
-  const reset = () => { L2.rewind(); S.t = REST; S.held = 0; S.playing = false; S.started = false; paint(); };
-  const finish = () => { S.t = T.end; S.held = 0; S.playing = false; S.started = true; paint(); };
+  const restart = () => { L2.rewind(); S.t = 0; S.held = 0; S.playing = true; S.started = true; window.__wrapReset?.(); L2.render(S.t, false); paint(); };
+  const reset = () => { L2.rewind(); S.t = REST; S.held = 0; S.playing = false; S.started = false; L2.render(S.t, false); paint(); };
+  const finish = () => { S.t = T.end; S.held = 0; S.playing = false; S.started = true; L2.render(S.t, false); paint(); };
   Object.assign(window, { __ch2Restart: restart, __ch2Reset: reset, __ch2Finish: finish, __ch2Idle: () => !S.started });
   document.querySelector('#learn-again').addEventListener('click', restart);
   new IntersectionObserver((es) => es.forEach((x) => { S.visible = x.isIntersecting; }), { threshold: 0.25 }).observe(root);
@@ -349,7 +349,8 @@ export function startLearn() {
       }
       if (S.t >= T.end) { S.t = T.end; S.playing = false; window.__ch2End?.(); }   // stop, the takeaways follow
     }
-    L2.render(S.t, moving);
+    if (S.visible || S.wasVisible) L2.render(S.t, moving);   // off screen: one last frame (it pauses the clips), then none
+    S.wasVisible = S.visible;
     paint();
     requestAnimationFrame(frame);
   };
