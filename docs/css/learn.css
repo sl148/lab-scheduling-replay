@@ -1,97 +1,110 @@
-/* chapter 2: learn from a failure (js/learn.js) */
-:root { --fail: #d64545; --ok: #16a34a; }
-@media (prefers-color-scheme: dark) { :root { --fail: #ef6b6b; --ok: #3ccf74; } }
+/* chapter 2: learn from a failure (js/learn.js): two panels of real simulation clips, the rewrite drawn */
+:root { --fail: #d64545; --ok: #16a34a; --film: #0f141c; }
+@media (prefers-color-scheme: dark) { :root { --fail: #ef6b6b; --ok: #3ccf74; --film: #05070a; } }
 
 .learn { padding: 14px; }
 .learn-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 12px; }
-.lstep { all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: 7px; padding: 5px 12px 5px 6px; border-radius: 999px;
-  font: 600 13px var(--display); color: var(--text-secondary); border: 1.5px solid var(--border); transition: background 0.3s, color 0.3s, border-color 0.3s; }
-.lstep .ln { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: var(--grid); font-size: 11px; }
-.lstep.past { color: var(--text-primary); }
-.lstep.cur { background: var(--accent); color: var(--surface-1); border-color: var(--accent); }
-.lstep.cur .ln { background: var(--ours); color: var(--on-ours); }
-.lstep:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .learn-bar .grow { flex: 1; }
-.learn-svg { display: block; width: 100%; height: auto; }
 .learn .fine { margin: 10px 2px 0; }
 
-.learn-svg text { font-family: var(--font); }
-.learn-svg .pbg { fill: var(--surface-0); }
-.learn-svg .ptitle { font: 700 20px var(--display); fill: var(--text-primary); }
-.learn-svg .psub { font-size: 14px; fill: var(--text-secondary); }
-.learn-svg .tally { font: 600 15px var(--display); fill: var(--text-primary); text-anchor: end; font-variant-numeric: tabular-nums; transition: opacity 0.4s; }
-.learn-svg .idle { font: 600 16px var(--display); fill: var(--neutral); text-anchor: middle; transition: opacity 0.4s; }
+/* the stage: two frames, the lab on the left and simulation on the right, the hand-offs as arrows between them */
+.lstage { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) 104px minmax(0, 1fr); align-items: center; }
+@media (max-width: 760px) { .lstage { grid-template-columns: minmax(0, 1fr); } }
+.lcap { position: absolute; top: 8px; left: 8px; z-index: 2; max-width: calc(100% - 150px); padding: 4px 11px; border-radius: 999px;
+  font-size: 12.5px; color: var(--text-secondary); background: color-mix(in srgb, var(--surface-1) 90%, transparent);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; box-shadow: 0 1px 2px rgb(0 0 0 / 0.12); }
+.lcap b { font: 700 13px var(--display); color: var(--text-primary); }
+.lcap i { display: inline-grid; place-items: center; width: 18px; height: 18px; margin-right: 6px; border-radius: 50%; vertical-align: 1px;
+  font: 700 11px var(--display); background: var(--grid); color: var(--text-secondary); transition: background 0.3s, color 0.3s; }
+.lcap.cur i { background: var(--ours); color: var(--on-ours); }
+.lcap i[hidden] { display: none; }
+.lbadge, .ltally { position: absolute; top: 8px; right: 8px; z-index: 2; }
+.lbadge { font: 700 13px var(--display); color: #fff; padding: 4px 12px; border-radius: 999px; opacity: 0; transition: opacity 0.3s; }
+.lbadge.on { opacity: 1; }
+.lbadge.bad { background: var(--fail); }
+.lbadge.ok { background: var(--ok); }
+.ltally { font: 600 12.5px var(--display); color: var(--text-primary); font-variant-numeric: tabular-nums; padding: 4px 11px; border-radius: 999px;
+  background: color-mix(in srgb, var(--surface-1) 90%, transparent); box-shadow: 0 1px 2px rgb(0 0 0 / 0.12); transition: opacity 0.4s; }
 
-/* scene */
-.learn-svg .table { stroke: var(--axis); stroke-width: 3; stroke-linecap: round; }
-.learn-svg .rack { fill: var(--grid); stroke: var(--axis); stroke-width: 1.5; }
-.learn-svg .rack-front { fill: var(--surface-1); stroke: var(--axis); stroke-width: 1.5; }
-.learn-svg .post, .learn-svg .plate { fill: var(--neutral-light); stroke: var(--neutral); stroke-width: 1.2; }
-.learn-svg .slot { fill: var(--surface-0); }
-.learn-svg .pip .bulb { fill: var(--elisa); }
-.learn-svg .pip .collar { fill: var(--text-secondary); }
-.learn-svg .pip .glass { fill: color-mix(in srgb, var(--pcr) 22%, var(--surface-1)); stroke: var(--pcr); stroke-width: 1.2; stroke-linejoin: round; }
-.learn-svg .arm .base { fill: var(--text-secondary); }
-.learn-svg .arm .col { stroke: var(--text-secondary); stroke-width: 16; }
-.learn-svg .arm .link { stroke: var(--neutral-light); stroke-width: 15; stroke-linecap: round; }
-.learn-svg .arm .joint { fill: var(--surface-1); stroke: var(--text-secondary); stroke-width: 3; }
-.learn-svg .arm .wrist { stroke: var(--text-secondary); stroke-width: 7; }
-.learn-svg .arm .palm { stroke: var(--text-secondary); stroke-width: 5; stroke-linecap: round; }
-.learn-svg .arm .finger { fill: var(--text-primary); }
+.larrows { display: flex; flex-direction: column; align-items: center; gap: 26px; }
+.larrow { display: flex; flex-direction: column; align-items: center; gap: 3px; color: var(--axis); transition: color 0.3s; }
+.larrow .ashape { display: block; width: 92px; height: 27px; overflow: visible; }
+.larrow .ashape.v { display: none; }
+.larrow .ashaft { stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; }
+.larrow .ahead { fill: currentColor; }
+.larrow .alabel { font: 600 12px var(--display); color: var(--text-secondary); white-space: nowrap; transition: color 0.3s; }
+.larrow.right.on, .larrow.right.done { color: var(--fail); }
+.larrow.left.on, .larrow.left.done { color: var(--ours); }
+.larrow.on .alabel { color: var(--text-primary); }
+.larrow.on .ashaft { stroke-dasharray: 7 6; animation: lflow 0.6s linear infinite; }
+@keyframes lflow { to { stroke-dashoffset: -13; } }
+@media (prefers-reduced-motion: reduce) { .larrow.on .ashaft { animation: none; } }
+@media (max-width: 760px) {
+  .larrows { flex-direction: row; justify-content: center; gap: 40px; padding: 8px 0; }
+  .larrow { flex-direction: row; gap: 6px; }
+  .larrow .ashape.h { display: none; }
+  .larrow .ashape.v { display: block; width: 22px; height: 44px; }
+}
 
-.learn-svg .badge { transition: opacity 0.3s; }
-.learn-svg .badge text { font: 700 14px var(--display); text-anchor: middle; fill: #fff; }
-.learn-svg .badge.bad rect { fill: var(--fail); }
-.learn-svg .badge.ok rect { fill: var(--ok); }
-.learn-svg .frost { pointer-events: none; }
-.learn-svg .frost > rect { fill: color-mix(in srgb, var(--pcr) 10%, transparent); stroke: var(--pcr); stroke-width: 2; stroke-dasharray: 7 6; }
-.learn-svg .frost g rect { fill: var(--accent); }
-.learn-svg .frost text { font: 600 14px var(--display); fill: var(--surface-1); text-anchor: middle; }
+.lmedia { position: relative; aspect-ratio: 16 / 9; border-radius: 10px; overflow: hidden; background: var(--film); }
+.lmedia.sim { background: var(--surface-1); border: 1px solid var(--border); }
+.lvid { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 0.35s; background: var(--film); }
+.lvid.on { opacity: 1; }
+.lmedia.sim .lvid { transition: none; }
+.lidle { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; font: 600 16px var(--display); color: var(--neutral); transition: opacity 0.4s; }
+.lfrost { position: absolute; inset: 0; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 14px; pointer-events: none; opacity: 0;
+  border: 2px dashed var(--pcr); border-radius: 10px; background: color-mix(in srgb, var(--pcr) 12%, transparent); }
+.lfrost div { font: 600 14px var(--display); color: var(--surface-1); background: var(--accent); padding: 7px 16px; border-radius: 999px; }
 
-/* variations */
-.learn-svg .cframe { fill: var(--surface-1); stroke: var(--border); stroke-width: 2.5; }
-.learn-svg .cframe.bad { stroke: var(--fail); }
-.learn-svg .cframe.ok { stroke: var(--ok); }
-.learn-svg .cell .table { stroke-width: 6; }
-.learn-svg .cell .arm .link { stroke-width: 18; }
-.learn-svg .cell .pip .glass { stroke-width: 5; }
-.learn-svg .cell .plate, .learn-svg .cell .post { stroke-width: 3; }
-.learn-svg .dot { fill: var(--grid); }
-.learn-svg .dot.bad { fill: var(--fail); }
-.learn-svg .dot.ok { fill: var(--ok); }
-.learn-svg .spark.bad { fill: var(--fail); }
-.learn-svg .spark.ok { fill: var(--ok); }
+/* the varied scenes: a 3 x 3 grid of clips, each framed by its outcome */
+.ltiles { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr); pointer-events: none; }
+.ltile { position: relative; border: 2px solid color-mix(in srgb, var(--film) 70%, transparent); transition: border-color 0.3s; }
+.ltile.ok { border-color: var(--ok); }
+.ltile.bad { border-color: var(--fail); }
+.lmark { position: absolute; top: 5px; right: 5px; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%;
+  font: 700 12px var(--display); color: #fff; opacity: 0; transition: opacity 0.3s; }
+.ltile.ok .lmark { background: var(--ok); opacity: 1; }
+.ltile.bad .lmark { background: var(--fail); opacity: 1; }
+.lspark { position: absolute; width: 9px; height: 9px; margin: -4.5px 0 0 -4.5px; border-radius: 50%; opacity: 0; pointer-events: none; }
+.lspark.ok { background: var(--ok); }
+.lspark.bad { background: var(--fail); }
 
-/* VLM and code */
-.learn-svg .vlm .ring { fill: none; stroke: var(--ours); stroke-width: 4; stroke-dasharray: 18 11; stroke-linecap: round; }
-.learn-svg .vlm .core { fill: var(--ours); }
-.learn-svg .vlm .eye { fill: var(--on-ours); }
-.learn-svg .vlm .pupil { fill: var(--ours); }
-.learn-svg .vlm .vname { font: 700 16px var(--display); text-anchor: middle; fill: var(--text-primary); }
-.learn-svg .vlm .vcap { font-size: 13px; text-anchor: middle; fill: var(--text-secondary); }
-.learn-svg .code .cbg { fill: var(--surface-1); stroke: var(--border); stroke-width: 1.5; }
-.learn-svg .code .ctitle { font: 700 14px var(--display); fill: var(--ours); }
-.learn-svg .code text.ltxt, .learn-svg .code text.sign { font: 11.5px ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; fill: var(--text-primary); white-space: pre; }
-.learn-svg .code .del .lbg { fill: color-mix(in srgb, var(--fail) 16%, transparent); }
-.learn-svg .code .add .lbg { fill: color-mix(in srgb, var(--ok) 18%, transparent); }
-.learn-svg .code .del .sign { fill: var(--fail); font-weight: 700; }
-.learn-svg .code .add .sign { fill: var(--ok); font-weight: 700; }
-.learn-svg .code .strike { stroke: var(--fail); stroke-width: 1.5; }
+/* tokens that fly between the panels */
+.ltoken { position: absolute; left: 0; top: 0; z-index: 3; pointer-events: none; opacity: 0; white-space: pre;
+  font: 600 12px var(--display); padding: 7px 12px; border-radius: 8px; box-shadow: var(--shadow); }
+.ltoken.snap { background: var(--surface-1); border: 2px solid var(--fail); color: var(--fail); }
+.ltoken.chip { background: var(--ours); color: var(--on-ours); font: 700 14px var(--display); border-radius: 999px; padding: 7px 16px; }
 
-/* tokens between panels */
-.learn-svg .snap rect { fill: var(--surface-1); stroke: var(--fail); stroke-width: 2; }
-.learn-svg .snap text { font: 600 12px var(--display); text-anchor: middle; fill: var(--fail); }
-.learn-svg .chip rect { fill: var(--ours); }
-.learn-svg .chip text { font: 700 14px var(--display); text-anchor: middle; fill: var(--on-ours); white-space: pre; }
+/* drawn layers over the right panel: the VLM and its rewrite, the whole job's steps */
+.ldraw { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; }
+.ldraw text { font-family: var(--font); }
+.ldraw .vlm .ring { fill: none; stroke: var(--ours); stroke-width: 4; stroke-dasharray: 18 11; stroke-linecap: round; }
+.ldraw .vlm .vname { font: 700 16px var(--display); text-anchor: middle; fill: var(--text-primary); }
+.ldraw .vlm .vcap { font-size: 13px; text-anchor: middle; fill: var(--text-secondary); }
+.ldraw .code .cbg { fill: var(--surface-0); stroke: var(--border); stroke-width: 1.5; }
+.ldraw .code .ctitle { font: 700 14px var(--display); fill: var(--ours); }
+.ldraw .code .cnote { font-size: 12px; fill: var(--text-secondary); text-anchor: end; font-style: italic; }
+.ldraw .code text.ltxt, .ldraw .code text.sign { font: 12px ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; fill: var(--text-primary); white-space: pre; }
+.ldraw .code .del .lbg { fill: color-mix(in srgb, var(--fail) 16%, transparent); }
+.ldraw .code .add .lbg { fill: color-mix(in srgb, var(--ok) 18%, transparent); }
+.ldraw .code .del .sign { fill: var(--fail); font-weight: 700; }
+.ldraw .code .add .sign { fill: var(--ok); font-weight: 700; }
+.ldraw .code .strike { stroke: var(--fail); stroke-width: 1.5; }
+.ldraw .glabel { font: 600 14px var(--display); text-anchor: end; fill: var(--text-secondary); }
+.ldraw .gtrack { fill: var(--grid); }
+.ldraw .gbar { stroke: var(--surface-1); stroke-width: 1.5; }
+.ldraw .gbar.pick { fill: color-mix(in srgb, var(--ours) 38%, var(--surface-1)); }
+.ldraw .gbar.hang { fill: var(--ours); }
+.ldraw .gbar.place { fill: var(--neutral); }
+.ldraw .gbar.other { fill: var(--neutral-light); }
+.ldraw .gbar.bad { stroke: var(--fail); stroke-width: 2.5; }
+.ldraw .gtick { stroke: var(--axis); stroke-width: 1.5; }
+.ldraw .gtext { font-size: 13px; fill: var(--text-secondary); text-anchor: middle; font-variant-numeric: tabular-nums; }
+.ldraw .gtext.end { text-anchor: end; }
+.ldraw .gtext.start { text-anchor: start; }
+.ldraw .gcur { stroke: var(--text-primary); stroke-width: 1.5; stroke-dasharray: 3 3; }
+@media (max-width: 760px) { .ldraw .gtext { font-size: 17px; } .ldraw .glabel { font-size: 18px; } }
 
-/* three arms */
-.learn-svg .all .abg { fill: var(--surface-1); stroke: var(--border); stroke-width: 1.5; }
-.learn-svg .aname { font: 700 22px var(--display); text-anchor: middle; fill: var(--text-secondary); }
-.learn-svg .glabel { font: 600 13px var(--display); text-anchor: end; fill: var(--text-secondary); }
-.learn-svg .gtrack { stroke: var(--grid); stroke-width: 18; stroke-linecap: round; }
-.learn-svg .gpick { fill: color-mix(in srgb, var(--ours) 40%, var(--surface-1)); }
-.learn-svg .ghang { fill: var(--ours); }
-.learn-svg .gcur { stroke: var(--text-primary); stroke-width: 1.5; stroke-dasharray: 3 3; }
-.learn-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 0; padding: 0; list-style: none; font-size: 13px; color: var(--text-secondary); }
+.learn-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 12px 0 0; padding: 0; list-style: none; font-size: 13px; color: var(--text-secondary); }
 .learn-legend .sw { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -1px; margin-right: 6px; }
 .learn-legend .sw.fail { background: var(--fail); } .learn-legend .sw.ok { background: var(--ok); } .learn-legend .sw.ours { background: var(--ours); }

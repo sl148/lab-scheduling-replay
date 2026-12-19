@@ -82,7 +82,7 @@ function jump(seg) {
 // The chapter bar: Overview | 1 Planning (race, lab replay) | 2 + Execution (coming next), sized by real seconds.
 function drawBar(now) {
   const R = S.replay;
-  const dur = { intro: S.introMs / 1000, plan: unlapse(S.plan.end || LIMIT) + HOLD / 1000, lab: 6, ch2: 45 };
+  const dur = { intro: S.introMs / 1000, plan: unlapse(S.plan.end || LIMIT) + HOLD / 1000, lab: 6, ch2: window.__ch2Duration || 45 };
   const held = S.verdictT0 ? Math.min(HOLD, now - S.verdictT0) / 1000 : 0;
   const frac = {
     intro: S.introQuick ? 1 : Math.min(1, (now - S.introT0) / S.introMs),

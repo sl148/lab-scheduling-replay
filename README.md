@@ -23,6 +23,9 @@ a planner.
 - `docs/`: the site (GitHub Pages). `index.html` (results, the front page: planning time, both schedules
   in 3D on one clock, and their Gantt charts; `replay.html` forwards there), `lab.html` (the lab), `schedules.html` (method, all batch sizes, how the plans were
   checked). three.js and d3 are vendored in `docs/vendor/` with their licenses.
+- `docs/media/ch2/`: chapter 2's clips, MuJoCo simulation runs of a two-arm cell with lab objects (a failed and a
+  successful pipette hang, nine varied scenes, one whole job); `docs/js/learn-clips.js` gives their lengths, outcomes
+  and the whole job's steps. The skill rewrite between the clips is drawn, not recorded.
 - `recorded/lab-N/`: for each batch, the PDDL domain and problem, the lab specification (`spec.json`), each
   planner's best plan (`ours.plan`, `optic.plan`, `tfd.plan`, `cp4tp.plan`) as a PDDL temporal plan, and
   `runs.json`: when each planner found each schedule (seconds since its start, makespan in minutes) and when and why

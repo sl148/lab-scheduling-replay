@@ -132,21 +132,20 @@
     </section>
 
     <section class="chap-sec" id="ch2" aria-labelledby="ch2-h">
-      <header class="chapter"><span class="no" aria-hidden="true">02</span><div><h2 id="ch2-h">Planning + execution</h2><p class="muted">A step fails in the lab. Simulation finds why, a VLM rewrites the skill, and the lab carries on.</p></div></header>
+      <header class="chapter"><span class="no" aria-hidden="true">02</span><div><h2 id="ch2-h">Planning + execution</h2><p class="muted">A step fails in the lab. Simulation runs the same skill on many varied scenes, a VLM rewrites the skill, and the lab carries on.</p></div></header>
       <section class="card learn" aria-label="Learning from a failed step">
         <div class="learn-bar">
-          <div id="learn-steps" role="group" aria-label="Jump to a step" style="display:contents"></div>
           <span class="grow"></span>
           <button class="btn ghost" id="learn-again" type="button">↻ Replay</button>
           <button class="btn primary" id="learn-play" type="button">Pause</button>
         </div>
-        <div id="learn-stage"></div>
+        <div id="learn-stage" role="group" aria-label="Left, the lab: a robot arm picks a pipette and hangs it on a stand, and the hang fails. The scene freezes and is sent to simulation. Right, simulation: nine varied scenes run the same skill, some fail and some succeed. A VLM reads the runs and rewrites the hang skill. Back in the lab the arm hangs the pipette. Then both arms run a whole job, with a chart of each arm's steps."></div>
         <ul class="learn-legend fine">
           <li><span class="sw fail"></span>Failed run</li>
           <li><span class="sw ok"></span>Pipette hung</li>
           <li><span class="sw ours"></span>Skill rewritten by the VLM</li>
         </ul>
-        <p class="muted small fine">Illustration of the loop, not recorded runs.</p>
+        <p class="muted small fine">The clips are real MuJoCo simulation runs of a two-arm cell (Franka Panda arms, a pipette stand, a tube rack, bins); the left frame stands in for the lab. The rewrite is drawn, not recorded: the failed and the successful hang are separate runs.</p>
       </section>
     </section>
   </div></main>
